@@ -1,0 +1,653 @@
+\chapter{演员-评论家方法}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/fig_10_1.pdf}
+  \caption{本书中所处的位置。}
+  \label{fig:10.1}
+\end{figure}
+
+本章介绍演员-评论家方法。从一个角度看，“演员-评论家”指的是同时融合了基于策略的方法和基于值的方法的一种结构。这里，“演员”（actor）指的是策略更新步骤。之所以称为演员，是因为动作是遵循策略采取的。这里，“评论家”（critic）指的是值更新步骤。之所以称为评论家，是因为它通过评估演员对应的值来评论演员。从另一个角度看，演员-评论家方法仍然是策略梯度算法。它们可以通过扩展第 9 章介绍的策略梯度算法得到。读者在学习本章之前，务必充分理解第 8 章和第 9 章的内容。
+
+\section{最简单的演员-评论家算法（QAC）}\label{sec:10.1}
+
+本节介绍最简单的演员-评论家算法。该算法可以很容易地通过扩展式~(9.32) 中的策略梯度算法得到。
+
+回忆一下，策略梯度方法的思想是通过最大化一个标量指标 $J(\theta)$ 来搜索最优策略。最大化 $J(\theta)$ 的梯度上升算法为
+\begin{align}
+\theta_{t+1} &= \theta_t+\alpha\nabla_\theta J(\theta_t)\notag\\
+&= \theta_t+\alpha\E_{S\sim\eta,A\sim\pi}\left[\nabla_\theta\ln\pi(A|S,\theta_t)q_\pi(S,A)\right],\tag{10.1}\label{eq:10.1}
+\end{align}
+其中 $\eta$ 是状态的分布（更多信息见定理 9.1）。由于真实梯度未知，我们可以使用随机梯度来近似它：
+\begin{equation}
+\theta_{t+1}=\theta_t+\alpha\nabla_\theta\ln\pi(a_t|s_t,\theta_t)q_t(s_t,a_t). \tag{10.2}\label{eq:10.2}
+\end{equation}
+这就是式~(9.32) 中给出的算法。
+
+式~\eqref{eq:10.2} 很重要，因为它清楚地展示了基于策略的方法和基于值的方法可以如何结合。一方面，它是一个\term{基于策略的}算法，因为它直接更新策略参数。另一方面，该式需要知道 $q_t(s_t,a_t)$，它是动作值 $q_\pi(s_t,a_t)$ 的一个估计。因此，还需要另一个\term{基于值的}算法来生成 $q_t(s_t,a_t)$。到目前为止，本书已经研究了两种估计动作值的方法。第一种基于蒙特卡洛学习，第二种是时序差分（TD）学习。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 如果 $q_t(s_t,a_t)$ 由蒙特卡洛学习估计，则相应算法称为 \term{REINFORCE} 或\term{蒙特卡洛策略梯度}，这已在第 9 章中介绍过。
+\item 如果 $q_t(s_t,a_t)$ 由 TD 学习估计，则相应算法通常称为\term{演员-评论家}。因此，将基于 TD 的值估计纳入策略梯度方法即可得到演员-评论家方法。
+\end{itemize}
+
+最简单的演员-评论家算法的流程总结在算法 10.1 中。\term{评论家}对应于式~(8.35) 中给出的 Sarsa 算法所执行的值更新步骤。动作值由参数化函数 $q(s,a,w)$ 表示。\term{演员}对应于式~\eqref{eq:10.2} 中的策略更新步骤。这种演员-评论家算法有时称为\term{Q 演员-评论家}（QAC）。尽管它很简单，但 QAC 揭示了演员-评论家方法的核心思想。它可以被扩展以产生本章其余部分所示的许多高级算法。
+
+\begin{algobox}{算法 10.1\quad 最简单的演员-评论家算法（QAC）}
+\textbf{初始化：}策略函数 $\pi(a|s,\theta_0)$，其中 $\theta_0$ 是初始参数。值函数 $q(s,a,w_0)$，其中 $w_0$ 是初始参数。$\alpha_w,\alpha_\theta>0$。\par
+\textbf{目标：}学习一个最优策略以最大化 $J(\theta)$。\par
+在每个回合的时间步 $t$，执行：
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 依 $\pi(a|s_t,\theta_t)$ 生成 $a_t$，观测 $r_{t+1}$、$s_{t+1}$，然后依 $\pi(a|s_{t+1},\theta_t)$ 生成 $a_{t+1}$。
+\item \term{演员（策略更新）：}
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\nabla_\theta\ln\pi(a_t|s_t,\theta_t)q(s_t,a_t,w_t)
+\]
+\item \term{评论家（值更新）：}
+\[
+w_{t+1}=w_t+\alpha_w\left[r_{t+1}+\gamma q(s_{t+1},a_{t+1},w_t)-q(s_t,a_t,w_t)\right]\nabla_w q(s_t,a_t,w_t)
+\]
+\end{enumerate}
+\end{algobox}
+
+\section{优势演员-评论家（A2C）}\label{sec:10.2}
+
+现在介绍\term{优势演员-评论家}算法。该算法的核心思想是引入一个基线来降低估计方差。
+
+\subsection{基线不变性}\label{sec:10.2.1}
+
+策略梯度的一个有趣性质是，它对附加的\term{基线}（baseline）具有不变性。即
+\begin{align}
+&\E_{S\sim\eta,A\sim\pi}\left[\nabla_\theta\ln\pi(A|S,\theta_t)q_\pi(S,A)\right]\notag\\
+&\quad=\E_{S\sim\eta,A\sim\pi}\left[\nabla_\theta\ln\pi(A|S,\theta_t)\left(q_\pi(S,A)-b(S)\right)\right],\tag{10.3}\label{eq:10.3}
+\end{align}
+其中附加基线 $b(S)$ 是 $S$ 的标量函数。接下来回答关于基线的两个问题。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一，为什么式~\eqref{eq:10.3} 成立？
+
+式~\eqref{eq:10.3} 成立当且仅当
+\[
+\E_{S\sim\eta,A\sim\pi}\left[\nabla_\theta\ln\pi(A|S,\theta_t)b(S)\right]=0.
+\]
+该式成立是因为
+\begin{align*}
+\E_{S\sim\eta,A\sim\pi}\left[\nabla_\theta\ln\pi(A|S,\theta_t)b(S)\right]
+&=\sum_{s\in\states}\eta(s)\sum_{a\in\actions}\pi(a|s,\theta_t)\nabla_\theta\ln\pi(a|s,\theta_t)b(s)\\
+&=\sum_{s\in\states}\eta(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta_t)b(s)\\
+&=\sum_{s\in\states}\eta(s)b(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta_t)\\
+&=\sum_{s\in\states}\eta(s)b(s)\nabla_\theta\sum_{a\in\actions}\pi(a|s,\theta_t)\\
+&=\sum_{s\in\states}\eta(s)b(s)\nabla_\theta 1=0.
+\end{align*}
+
+\item 第二，为什么基线有用？
+
+基线之所以有用，是因为当我们使用样本来近似真实梯度时，它可以降低近似方差。具体来说，令
+\begin{equation}
+X(S,A)\doteq\nabla_\theta\ln\pi(A|S,\theta_t)\left[q_\pi(S,A)-b(S)\right]. \tag{10.4}\label{eq:10.4}
+\end{equation}
+那么，真实梯度为 $\E[X(S,A)]$。由于我们需要使用随机样本 $x$ 来近似 $\E[X]$，因此方差 $\mathrm{var}(X)$ 越小越好。例如，如果 $\mathrm{var}(X)$ 接近零，那么任何样本 $x$ 都能准确近似 $\E[X]$。相反，如果 $\mathrm{var}(X)$ 很大，样本的取值可能远离 $\E[X]$。
+
+尽管 $\E[X]$ 对基线具有不变性，但方差 $\mathrm{var}(X)$ 并非如此。我们的目标是设计一个好的基线来最小化 $\mathrm{var}(X)$。在 REINFORCE 和 QAC 算法中，我们令 $b=0$，这并不能保证是一个好的基线。
+
+事实上，最小化 $\mathrm{var}(X)$ 的最优基线为
+\begin{equation}
+b^*(s)=\frac{\E_{A\sim\pi}\left[\|\nabla_\theta\ln\pi(A|s,\theta_t)\|^2q_\pi(s,A)\right]}{\E_{A\sim\pi}\left[\|\nabla_\theta\ln\pi(A|s,\theta_t)\|^2\right]},\qquad s\in\states. \tag{10.5}\label{eq:10.5}
+\end{equation}
+其证明见框 10.1。
+
+尽管式~\eqref{eq:10.5} 中的基线是最优的，但它过于复杂，在实践中不实用。如果从式~\eqref{eq:10.5} 中移除权重 $\|\nabla_\theta\ln\pi(A|s,\theta_t)\|^2$，我们可以得到一个表达式简洁的次优基线：
+\[
+b^\dagger(s)=\E_{A\sim\pi}\left[q_\pi(s,A)\right]=v_\pi(s),\qquad s\in\states.
+\]
+有趣的是，这个次优基线就是状态值。
+\end{itemize}
+
+\begin{advbox}\small
+\textbf{框 10.1：式~\eqref{eq:10.5} 中的 $b^*(s)$ 是最优基线}
+
+令 $\bar{x}\doteq\E[X]$，它对任意 $b(s)$ 都是不变的。如果 $X$ 是向量，其方差是一个矩阵。通常选择 $\mathrm{var}(X)$ 的迹作为优化的标量目标函数：
+\begin{align}
+\mathrm{tr}[\mathrm{var}(X)]&=\mathrm{tr}\,\E\left[(X-\bar{x})(X-\bar{x})^T\right]\notag\\
+&=\mathrm{tr}\,\E\left[XX^T-\bar{x}X^T-X\bar{x}^T+\bar{x}\bar{x}^T\right]\notag\\
+&=\E\left[X^TX-X^T\bar{x}-\bar{x}^TX+\bar{x}^T\bar{x}\right]\notag\\
+&=\E[X^TX]-\bar{x}^T\bar{x}. \tag{10.6}\label{eq:10.6}
+\end{align}
+推导上式时，我们使用了迹性质 $\mathrm{tr}(AB)=\mathrm{tr}(BA)$，其中 $A,B$ 是维数适当的任意方阵。由于 $\bar{x}$ 不变，式~\eqref{eq:10.6} 表明我们只需最小化 $\E[X^TX]$。用式~\eqref{eq:10.4} 定义的 $X$，有
+\[
+\E[X^TX]=\E\left[(\nabla_\theta\ln\pi)^T(\nabla_\theta\ln\pi)(q_\pi(S,A)-b(S))^2\right]
+=\E\left[\|\nabla_\theta\ln\pi\|^2(q_\pi(S,A)-b(S))^2\right],
+\]
+其中 $\pi(A|S,\theta)$ 简写为 $\pi$。由于 $S\sim\eta$ 且 $A\sim\pi$，上式可改写为
+\[
+\E[X^TX]=\sum_{s\in\states}\eta(s)\E_{A\sim\pi}\left[\|\nabla_\theta\ln\pi\|^2(q_\pi(s,A)-b(s))^2\right].
+\]
+为确保 $\nabla_b\E[X^TX]=0$，任意 $s\in\states$ 的 $b(s)$ 应满足
+\[
+\E_{A\sim\pi}\left[\|\nabla_\theta\ln\pi\|^2(b(s)-q_\pi(s,A))\right]=0,\qquad s\in\states.
+\]
+上式容易求解，得到最优基线：
+\[
+b^*(s)=\frac{\E_{A\sim\pi}\left[\|\nabla_\theta\ln\pi\|^2q_\pi(s,A)\right]}{\E_{A\sim\pi}\left[\|\nabla_\theta\ln\pi\|^2\right]},\qquad s\in\states.
+\]
+关于策略梯度方法中最优基线的更多讨论可参见文献~\cite{ref69,ref70}。
+\end{advbox}
+
+\subsection{算法描述}\label{sec:10.2.2}
+
+当 $b(s)=v_\pi(s)$ 时，式~\eqref{eq:10.1} 中的梯度上升算法变为
+\begin{align}
+\theta_{t+1}&=\theta_t+\alpha\E\left[\nabla_\theta\ln\pi(A|S,\theta_t)\left[q_\pi(S,A)-v_\pi(S)\right]\right]\notag\\
+&\doteq\theta_t+\alpha\E\left[\nabla_\theta\ln\pi(A|S,\theta_t)\delta_\pi(S,A)\right].\tag{10.7}\label{eq:10.7}
+\end{align}
+这里，
+\[
+\delta_\pi(S,A)\doteq q_\pi(S,A)-v_\pi(S)
+\]
+称为\term{优势函数}（advantage function），它反映了一个动作相对于其他动作的优势。更具体地说，注意 $v_\pi(s)=\sum_{a\in\actions}\pi(a|s)q_\pi(s,a)$ 是动作值的均值。如果 $\delta_\pi(s,a)>0$，则意味着相应动作的值大于均值。
+
+式~\eqref{eq:10.7} 的随机版本为
+\begin{align}
+\theta_{t+1}&=\theta_t+\alpha\nabla_\theta\ln\pi(a_t|s_t,\theta_t)\left[q_t(s_t,a_t)-v_t(s_t)\right]\notag\\
+&=\theta_t+\alpha\nabla_\theta\ln\pi(a_t|s_t,\theta_t)\delta_t(s_t,a_t),\tag{10.8}\label{eq:10.8}
+\end{align}
+其中 $s_t,a_t$ 是时刻 $t$ 的 $S,A$ 样本。这里，$q_t(s_t,a_t)$ 和 $v_t(s_t)$ 分别是 $q_{\pi(\theta_t)}(s_t,a_t)$ 和 $v_{\pi(\theta_t)}(s_t)$ 的近似。式~\eqref{eq:10.8} 中的算法基于 $q_t$ 相对于 $v_t$ 的\term{相对值}，而不是 $q_t$ 的\term{绝对值}来更新策略。这在直觉上是合理的，因为当我们试图在某个状态选择一个动作时，我们只关心哪个动作相对于其他动作具有最大的值。
+
+如果 $q_t(s_t,a_t)$ 和 $v_t(s_t)$ 由蒙特卡洛学习估计，式~\eqref{eq:10.8} 中的算法称为\term{带基线的 REINFORCE}。如果 $q_t(s_t,a_t)$ 和 $v_t(s_t)$ 由 TD 学习估计，该算法通常称为\term{优势演员-评论家}（A2C）。A2C 的实现总结在算法 10.2 中。应注意，在此实现中，优势函数由 TD 误差近似：
+\[
+q_t(s_t,a_t)-v_t(s_t)\approx r_{t+1}+\gamma v_t(s_{t+1})-v_t(s_t).
+\]
+这一近似是合理的，因为
+\[
+q_\pi(s_t,a_t)-v_\pi(s_t)=\E\left[R_{t+1}+\gamma v_\pi(S_{t+1})-v_\pi(S_t)|S_t=s_t,A_t=a_t\right],
+\]
+这由 $q_\pi(s_t,a_t)$ 的定义可知成立。使用 TD 误差的一个优点是，我们只需要用一个神经网络来表示 $v_\pi(s)$。否则，如果 $\delta_t=q_t(s_t,a_t)-v_t(s_t)$，我们需要维护两个网络分别表示 $v_\pi(s)$ 和 $q_\pi(s,a)$。当我们使用 TD 误差时，该算法也可称为 \term{TD 演员-评论家}。此外，值得注意的是，策略 $\pi(\theta_t)$ 是随机的，因而具有探索性。因此，可以直接用它生成经验样本，而无需依赖 $\varepsilon$-贪婪等技术。A2C 还有一些变体，例如\term{异步优势演员-评论家}（A3C）。感兴趣的读者可查阅文献~\cite{ref71,ref72}。
+
+\begin{algobox}{算法 10.2\quad 优势演员-评论家（A2C）或 TD 演员-评论家}
+\textbf{初始化：}策略函数 $\pi(a|s,\theta_0)$，其中 $\theta_0$ 是初始参数。值函数 $v(s,w_0)$，其中 $w_0$ 是初始参数。$\alpha_w,\alpha_\theta>0$。\par
+\textbf{目标：}学习一个最优策略以最大化 $J(\theta)$。\par
+在每个回合的时间步 $t$，执行：
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 依 $\pi(a|s_t,\theta_t)$ 生成 $a_t$，然后观测 $r_{t+1}$、$s_{t+1}$。
+\item \term{优势（TD 误差）：}
+\[
+\delta_t=r_{t+1}+\gamma v(s_{t+1},w_t)-v(s_t,w_t)
+\]
+\item \term{演员（策略更新）：}
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\delta_t\nabla_\theta\ln\pi(a_t|s_t,\theta_t)
+\]
+\item \term{评论家（值更新）：}
+\[
+w_{t+1}=w_t+\alpha_w\delta_t\nabla_w v(s_t,w_t)
+\]
+\end{enumerate}
+\end{algobox}
+
+\section{离策略演员-评论家}\label{sec:10.3}
+
+到目前为止我们研究的策略梯度方法，包括 REINFORCE、QAC 和 A2C，都是在策略的。其原因可以从真实梯度的表达式看出：
+\[
+\nabla_\theta J(\theta)=\E_{S\sim\eta,A\sim\pi}\left[\nabla_\theta\ln\pi(A|S,\theta_t)\left(q_\pi(S,A)-v_\pi(S)\right)\right].
+\]
+为了用样本近似这个真实梯度，我们必须遵循 $\pi(\theta)$ 生成动作样本。因此，$\pi(\theta)$ 是行为策略。由于 $\pi(\theta)$ 同时也是我们试图改进的目标策略，所以策略梯度方法是在策略的。
+
+在已经由给定行为策略生成了一些样本的情况下，策略梯度方法仍然可以利用这些样本。为此，我们可以采用一种称为\term{重要性采样}（importance sampling）的技术。值得一提的是，重要性采样技术并不局限于强化学习领域。它是一种通用技术，用于利用从另一个分布抽取的一些样本来估计定义在某个概率分布上的期望值。
+
+\subsection{重要性采样}\label{sec:10.3.1}
+
+下面介绍重要性采样技术。考虑随机变量 $X\in\mathcal{X}$。假设 $p_0(X)$ 是一个概率分布。我们的目标是估计 $\E_{X\sim p_0}[X]$。假设我们有一些独立同分布（i.i.d.）样本 $\{x_i\}_{i=1}^n$。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一，如果样本 $\{x_i\}_{i=1}^n$ 是按 $p_0$ 生成的，则平均值 $\bar{x}=\frac{1}{n}\sum_{i=1}^n x_i$ 可用于近似 $\E_{X\sim p_0}[X]$，因为 $\bar{x}$ 是 $\E_{X\sim p_0}[X]$ 的无偏估计，且当 $n\to\infty$ 时估计方差收敛到零（更多信息见框 5.1 中的大数定律）。
+\item 第二，考虑一个新情形：样本 $\{x_i\}_{i=1}^n$ \term{不是}由 $p_0$ 生成的，而是由另一个分布 $p_1$ 生成的。我们还能用这些样本近似 $\E_{X\sim p_0}[X]$ 吗？答案是肯定的。然而，我们不能再使用 $\bar{x}=\frac{1}{n}\sum_{i=1}^n x_i$ 来近似 $\E_{X\sim p_0}[X]$，因为 $\bar{x}\approx\E_{X\sim p_1}[X]$ 而不是 $\E_{X\sim p_0}[X]$。
+\end{itemize}
+
+在第二种情形下，可以基于\term{重要性采样}技术来近似 $\E_{X\sim p_0}[X]$。具体来说，$\E_{X\sim p_0}[X]$ 满足
+\begin{equation}
+\E_{X\sim p_0}[X]=\sum_{x\in\mathcal{X}}p_0(x)x=\sum_{x\in\mathcal{X}}p_1(x)\underbrace{\frac{p_0(x)}{p_1(x)}x}_{f(x)}=\E_{X\sim p_1}[f(X)]. \tag{10.9}\label{eq:10.9}
+\end{equation}
+因此，估计 $\E_{X\sim p_0}[X]$ 就变成了估计 $\E_{X\sim p_1}[f(X)]$ 的问题。令
+\[
+\bar{f}\doteq\frac{1}{n}\sum_{i=1}^n f(x_i).
+\]
+由于 $\bar{f}$ 可以有效近似 $\E_{X\sim p_1}[f(X)]$，由式~\eqref{eq:10.9} 可得
+\begin{equation}
+\E_{X\sim p_0}[X]=\E_{X\sim p_1}[f(X)]\approx\bar{f}=\frac{1}{n}\sum_{i=1}^n f(x_i)=\frac{1}{n}\sum_{i=1}^n\underbrace{\frac{p_0(x_i)}{p_1(x_i)}}_{\text{重要性权重}}x_i. \tag{10.10}\label{eq:10.10}
+\end{equation}
+式~\eqref{eq:10.10} 表明，$\E_{X\sim p_0}[X]$ 可以用 $x_i$ 的加权平均来近似。这里，$\frac{p_0(x_i)}{p_1(x_i)}$ 称为\term{重要性权重}。当 $p_1=p_0$ 时，重要性权重为 1，$\bar{f}$ 变为 $\bar{x}$。当 $p_0(x_i)\geq p_1(x_i)$ 时，$x_i$ 被 $p_0$ 采样的频率更高，而被 $p_1$ 采样的频率更低。在这种情况下，大于 1 的重要性权重强调了该样本的重要性。
+
+一些读者可能会问：既然式~\eqref{eq:10.10} 需要 $p_0(x)$，为什么我们不直接用定义 $\E_{X\sim p_0}[X]=\sum_{x\in\mathcal{X}}p_0(x)x$ 来计算呢？答案如下。要使用定义，我们需要知道 $p_0$ 的\term{解析}表达式，或者知道\term{每个} $x\in\mathcal{X}$ 的 $p_0(x)$ 值。然而，当分布由例如神经网络表示时，很难获得 $p_0$ 的解析表达式。当 $\mathcal{X}$ 很大时，也很难获得\term{每个} $x\in\mathcal{X}$ 的 $p_0(x)$ 值。相比之下，式~\eqref{eq:10.10} 只需要某些样本的 $p_0(x_i)$ 值，在实践中容易实现得多。
+
+\textbf{一个说明性示例}\par\medskip
+
+下面给出一个示例来演示重要性采样技术。考虑 $X\in\mathcal{X}\doteq\{+1,-1\}$。假设 $p_0$ 是满足下式的概率分布
+\[
+p_0(X=+1)=0.5,\qquad p_0(X=-1)=0.5.
+\]
+$X$ 在 $p_0$ 上的期望为
+\[
+\E_{X\sim p_0}[X]=(+1)\cdot 0.5+(-1)\cdot 0.5=0.
+\]
+假设 $p_1$ 是另一个满足下式的分布
+\[
+p_1(X=+1)=0.8,\qquad p_1(X=-1)=0.2.
+\]
+$X$ 在 $p_1$ 上的期望为
+\[
+\E_{X\sim p_1}[X]=(+1)\cdot 0.8+(-1)\cdot 0.2=0.6.
+\]
+假设我们有一些在 $p_1$ 上抽取的样本 $\{x_i\}$。我们的目标是利用这些样本估计 $\E_{X\sim p_0}[X]$。如图~\ref{fig:10.2} 所示，$+1$ 的样本比 $-1$ 多。这是因为 $p_1(X=+1)=0.8>p_1(X=-1)=0.2$。如果直接计算样本的平均值 $\sum_{i=1}^n x_i/n$，该值收敛到 $\E_{X\sim p_1}[X]=0.6$（见图~\ref{fig:10.2} 中的虚线）。相比之下，如果按式~\eqref{eq:10.10} 计算加权平均值，该值可以成功收敛到 $\E_{X\sim p_0}[X]=0$（见图~\ref{fig:10.2} 中的实线）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.52\textwidth]{figs/fig_10_2.pdf}
+  \caption{演示重要性采样技术的示例。这里，$X\in\{+1,-1\}$，且 $p_0(X=+1)=p_0(X=-1)=0.5$。样本依 $p_1$ 生成，其中 $p_1(X=+1)=0.8$，$p_1(X=-1)=0.2$。样本的平均值收敛到 $\E_{X\sim p_1}[X]=0.6$，而由式~\eqref{eq:10.10} 中重要性采样技术计算出的加权平均值收敛到 $\E_{X\sim p_0}[X]=0$。}
+  \label{fig:10.2}
+\end{figure}
+
+最后，用于生成样本的分布 $p_1$ 必须在 $p_0(x)\neq 0$ 时满足 $p_1(x)\neq 0$。如果当 $p_0(x)\neq 0$ 时 $p_1(x)=0$，估计结果可能有问题。例如，如果
+\[
+p_1(X=+1)=1,\qquad p_1(X=-1)=0,
+\]
+那么由 $p_1$ 生成的样本全为正：$\{x_i\}=\{+1,+1,\ldots,+1\}$。这些样本无法正确估计 $\E_{X\sim p_0}[X]=0$，因为
+\[
+\frac{1}{n}\sum_{i=1}^n\frac{p_0(x_i)}{p_1(x_i)}x_i
+=\frac{1}{n}\sum_{i=1}^n\frac{p_0(+1)}{p_1(+1)}1
+=\frac{1}{n}\sum_{i=1}^n\frac{0.5}{1}1\equiv 0.5,
+\]
+无论 $n$ 多大。
+
+\subsection{离策略策略梯度定理}\label{sec:10.3.2}
+
+有了重要性采样技术，我们就可以给出离策略策略梯度定理了。假设 $\beta$ 是行为策略。我们的目标是利用 $\beta$ 生成的样本来学习一个目标策略 $\pi$，使其最大化以下指标：
+\[
+J(\theta)=\sum_{s\in\states}d_\beta(s)v_\pi(s)=\E_{S\sim d_\beta}\left[v_\pi(S)\right],
+\]
+其中 $d_\beta$ 是策略 $\beta$ 下的平稳分布，$v_\pi$ 是策略 $\pi$ 下的状态值。该指标的梯度由下述定理给出。
+
+\begin{theorem}[离策略策略梯度定理]\label{thm:10.1}
+在 $\gamma\in(0,1)$ 的折扣情形下，$J(\theta)$ 的梯度为
+\begin{equation}
+\nabla_\theta J(\theta)=\E_{S\sim\rho,A\sim\beta}\left[\underbrace{\frac{\pi(A|S,\theta)}{\beta(A|S)}}_{\text{重要性权重}}\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right], \tag{10.11}\label{eq:10.11}
+\end{equation}
+其中状态分布 $\rho$ 为
+\[
+\rho(s)\doteq\sum_{s'\in\states}d_\beta(s')\mathrm{Pr}_\pi(s|s'),\qquad s\in\states,
+\]
+其中 $\mathrm{Pr}_\pi(s|s')=\sum_{k=0}^\infty\gamma^k[P_\pi^k]_{s's}=[(I-\gamma P_\pi)^{-1}]_{s's}$ 是在策略 $\pi$ 下从 $s'$ 转移到 $s$ 的折扣总概率。
+\end{theorem}
+
+式~\eqref{eq:10.11} 中的梯度与定理 9.1 中在策略情形的梯度相似，但有两个不同之处。第一个不同之处是重要性权重。第二个不同之处是 $A\sim\beta$ 而不是 $A\sim\pi$。因此，我们可以使用遵循 $\beta$ 生成的动作样本来近似真实梯度。定理的证明见框 10.2。
+
+\begin{advbox}\small
+\begin{proof}[框 10.2：定理 10.1 的证明]\mbox{}\par
+由于 $d_\beta$ 与 $\theta$ 无关，$J(\theta)$ 的梯度满足
+\begin{equation}
+\nabla_\theta J(\theta)=\nabla_\theta\sum_{s\in\states}d_\beta(s)v_\pi(s)=\sum_{s\in\states}d_\beta(s)\nabla_\theta v_\pi(s). \tag{10.12}\label{eq:10.12}
+\end{equation}
+根据引理 9.2，$\nabla_\theta v_\pi(s)$ 的表达式为
+\begin{equation}
+\nabla_\theta v_\pi(s)=\sum_{s'\in\states}\mathrm{Pr}_\pi(s'|s)\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a), \tag{10.13}\label{eq:10.13}
+\end{equation}
+其中 $\mathrm{Pr}_\pi(s'|s)\doteq\sum_{k=0}^\infty\gamma^k[P_\pi^k]_{ss'}=[(I_n-\gamma P_\pi)^{-1}]_{ss'}$。将式~\eqref{eq:10.13} 代入式~\eqref{eq:10.12} 得
+\begin{align*}
+\nabla_\theta J(\theta)&=\sum_{s\in\states}d_\beta(s)\nabla_\theta v_\pi(s)
+=\sum_{s\in\states}d_\beta(s)\sum_{s'\in\states}\mathrm{Pr}_\pi(s'|s)\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a)\\
+&=\sum_{s'\in\states}\left(\sum_{s\in\states}d_\beta(s)\mathrm{Pr}_\pi(s'|s)\right)\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a)\\
+&\doteq\sum_{s'\in\states}\rho(s')\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a)\\
+&=\sum_{s\in\states}\rho(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)\qquad\text{（将 $s'$ 改为 $s$）}\\
+&=\E_{S\sim\rho}\left[\sum_{a\in\actions}\nabla_\theta\pi(a|S,\theta)q_\pi(S,a)\right].
+\end{align*}
+利用重要性采样技术，上式可进一步改写为
+\begin{align*}
+\E_{S\sim\rho}\left[\sum_{a\in\actions}\nabla_\theta\pi(a|S,\theta)q_\pi(S,a)\right]
+&=\E_{S\sim\rho}\left[\sum_{a\in\actions}\beta(a|S)\frac{\pi(a|S,\theta)}{\beta(a|S)}\frac{\nabla_\theta\pi(a|S,\theta)}{\pi(a|S,\theta)}q_\pi(S,a)\right]\\
+&=\E_{S\sim\rho}\left[\sum_{a\in\actions}\beta(a|S)\frac{\pi(a|S,\theta)}{\beta(a|S)}\nabla_\theta\ln\pi(a|S,\theta)q_\pi(S,a)\right]\\
+&=\E_{S\sim\rho,A\sim\beta}\left[\frac{\pi(A|S,\theta)}{\beta(A|S)}\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right].
+\end{align*}
+证明完毕。上述证明与定理 9.1 的证明类似。
+\end{proof}
+\end{advbox}
+
+\subsection{算法描述}\label{sec:10.3.3}
+
+基于离策略策略梯度定理，我们就可以给出离策略演员-评论家算法。由于离策略情形与在策略情形非常相似，我们仅给出一些关键步骤。
+
+首先，离策略策略梯度对任何附加基线 $b(s)$ 具有不变性。具体来说，有
+\[
+\nabla_\theta J(\theta)=\E_{S\sim\rho,A\sim\beta}\left[\frac{\pi(A|S,\theta)}{\beta(A|S)}\nabla_\theta\ln\pi(A|S,\theta)\left(q_\pi(S,A)-b(S)\right)\right],
+\]
+因为 $\E\left[\frac{\pi(A|S,\theta)}{\beta(A|S)}\nabla_\theta\ln\pi(A|S,\theta)b(S)\right]=0$。为降低估计方差，我们可以选择基线 $b(S)=v_\pi(S)$，得到
+\[
+\nabla_\theta J(\theta)=\E\left[\frac{\pi(A|S,\theta)}{\beta(A|S)}\nabla_\theta\ln\pi(A|S,\theta)\left(q_\pi(S,A)-v_\pi(S)\right)\right].
+\]
+相应的随机梯度上升算法为
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\frac{\pi(a_t|s_t,\theta_t)}{\beta(a_t|s_t)}\nabla_\theta\ln\pi(a_t|s_t,\theta_t)\left(q_t(s_t,a_t)-v_t(s_t)\right),
+\]
+其中 $\alpha_\theta>0$。与在策略情形类似，优势函数 $q_t(s,a)-v_t(s)$ 可以替换为 TD 误差。即
+\[
+q_t(s_t,a_t)-v_t(s_t)\approx r_{t+1}+\gamma v_t(s_{t+1})-v_t(s_t)\doteq\delta_t(s_t,a_t).
+\]
+于是，算法变为
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\frac{\pi(a_t|s_t,\theta_t)}{\beta(a_t|s_t)}\nabla_\theta\ln\pi(a_t|s_t,\theta_t)\delta_t(s_t,a_t).
+\]
+离策略演员-评论家算法的实现总结在算法 10.3 中。可以看出，该算法与优势演员-评论家算法相同，只是评论家和演员中都多了一个重要性权重。必须注意，除了演员之外，评论家也通过重要性采样技术从在策略转换为离策略。事实上，重要性采样是一种通用技术，可同时应用于基于策略和基于值的算法。最后，算法 10.3 可以通过各种方式扩展，以纳入更多技术，例如资格迹~\cite{ref73}。
+
+\begin{algobox}{算法 10.3\quad 基于重要性采样的离策略演员-评论家}
+\textbf{初始化：}给定行为策略 $\beta(a|s)$。目标策略 $\pi(a|s,\theta_0)$，其中 $\theta_0$ 是初始参数。值函数 $v(s,w_0)$，其中 $w_0$ 是初始参数。$\alpha_w,\alpha_\theta>0$。\par
+\textbf{目标：}学习一个最优策略以最大化 $J(\theta)$。\par
+在每个回合的时间步 $t$，执行：
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 依 $\beta(s_t)$ 生成 $a_t$，然后观测 $r_{t+1}$、$s_{t+1}$。
+\item \term{优势（TD 误差）：}
+\[
+\delta_t=r_{t+1}+\gamma v(s_{t+1},w_t)-v(s_t,w_t)
+\]
+\item \term{演员（策略更新）：}
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\frac{\pi(a_t|s_t,\theta_t)}{\beta(a_t|s_t)}\delta_t\nabla_\theta\ln\pi(a_t|s_t,\theta_t)
+\]
+\item \term{评论家（值更新）：}
+\[
+w_{t+1}=w_t+\alpha_w\frac{\pi(a_t|s_t,\theta_t)}{\beta(a_t|s_t)}\delta_t\nabla_w v(s_t,w_t)
+\]
+\end{enumerate}
+\end{algobox}
+
+\section{确定性演员-评论家}\label{sec:10.4}
+
+到目前为止，策略梯度方法中使用的策略都是\term{随机的}，因为要求对每个 $(s,a)$ 都有 $\pi(a|s,\theta)>0$。本节表明，\term{确定性}策略也可以用于策略梯度方法。这里，“确定性”意味着对于任何状态，某个单一动作被赋予概率 1，而所有其他动作被赋予概率 0。研究确定性情形很重要，因为它天然是离策略的，而且能有效处理连续动作空间。
+
+我们一直用 $\pi(a|s,\theta)$ 表示一般策略，它可以是随机的或确定性的。在本节中，我们用
+\[
+a=\mu(s,\theta)
+\]
+来专门表示确定性策略。与给出动作概率的 $\pi$ 不同，$\mu$ 直接给出动作，因为它是从 $\states$ 到 $\actions$ 的映射。这种确定性策略可以用例如以 $s$ 为输入、$a$ 为输出、$\theta$ 为参数的神经网络来表示。为简单起见，我们常将 $\mu(s,\theta)$ 简写为 $\mu(s)$。
+
+\subsection{确定性策略梯度定理}\label{sec:10.4.1}
+
+上一章介绍的策略梯度定理只对随机策略有效。当我们要求策略是确定性的时，必须推导一个新的策略梯度定理。
+
+\begin{theorem}[确定性策略梯度定理]\label{thm:10.2}
+$J(\theta)$ 的梯度为
+\begin{align}
+\nabla_\theta J(\theta)&=\sum_{s\in\states}\eta(s)\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}\notag\\
+&=\E_{S\sim\eta}\left[\nabla_\theta\mu(S)\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}\right],\tag{10.14}\label{eq:10.14}
+\end{align}
+其中 $\eta$ 是状态的分布。
+\end{theorem}
+
+定理 10.2 是对定理 10.3 和定理 10.4 中结果的总结，因为这两个定理中的梯度具有相似的表达式。$J(\theta)$ 和 $\eta$ 的具体表达式可在定理 10.3 和定理 10.4 中找到。
+
+与随机情形不同，式~\eqref{eq:10.14} 所示的确定性情形中的梯度不涉及动作随机变量 $A$。因此，当我们用样本近似真实梯度时，不需要对动作进行采样。所以，确定性策略梯度方法是离策略的。此外，一些读者可能想知道，为什么 $\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}$ 不能写成看起来更简洁的 $\nabla_a q_\mu(S,\mu(S))$。原因很简单：如果这样写，就不清楚 $q_\mu(S,\mu(S))$ 如何是 $a$ 的函数。一个简洁但不易混淆的表达式可以是 $\nabla_a q_\mu(S,a=\mu(S))$。
+
+在本小节的其余部分，我们给出定理 10.2 的推导细节。具体来说，我们推导两个常用指标的梯度：第一个是平均值，第二个是平均奖励。由于这两个指标已在第 9.2 节详细讨论过，我们有时不加证明地使用它们的性质。对大多数读者而言，熟悉定理 10.2 而不了解其推导细节就足够了。感兴趣的读者可以有选择地阅读本小节其余部分的细节。
+
+\textbf{指标 1：平均值}\par\medskip
+
+我们首先推导平均值的梯度：
+\begin{equation}
+J(\theta)=\E\left[v_\mu(s)\right]=\sum_{s\in\states}d_0(s)v_\mu(s), \tag{10.15}\label{eq:10.15}
+\end{equation}
+其中 $d_0$ 是状态的概率分布。这里，为简单起见，$d_0$ 选为与 $\mu$ \term{无关}。选择 $d_0$ 有两个特殊而重要的情况。第一种情况是 $d_0(s_0)=1$ 且 $d_0(s\neq s_0)=0$，其中 $s_0$ 是某个感兴趣的具体状态。在这种情况下，策略的目标是最大化从 $s_0$ 出发所能获得的折扣回报。第二种情况是 $d_0$ 是某个给定行为策略的分布，该行为策略不同于目标策略。
+
+为了计算 $J(\theta)$ 的梯度，我们需要先计算任意 $s\in\states$ 的 $v_\mu(s)$ 的梯度。考虑 $\gamma\in(0,1)$ 的折扣情形。
+
+\begin{lemma}[$v_\mu(s)$ 的梯度]\label{lem:10.1}
+在折扣情形下，对任意 $s\in\states$ 有
+\begin{equation}
+\nabla_\theta v_\mu(s)=\sum_{s'\in\states}\mathrm{Pr}_\mu(s'|s)\nabla_\theta\mu(s')\left(\nabla_a q_\mu(s',a)\right)\big|_{a=\mu(s')}, \tag{10.16}\label{eq:10.16}
+\end{equation}
+其中
+\[
+\mathrm{Pr}_\mu(s'|s)\doteq\sum_{k=0}^\infty\gamma^k[P_\mu^k]_{ss'}=\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}
+\]
+是在策略 $\mu$ 下从 $s$ 转移到 $s'$ 的折扣总概率。这里，$[\cdot]_{ss'}$ 表示矩阵第 $s$ 行第 $s'$ 列的元素。
+\end{lemma}
+
+\begin{advbox}\small
+\begin{proof}[框 10.3：引理 10.1 的证明]\mbox{}\par
+由于策略是确定性的，有
+\[
+v_\mu(s)=q_\mu(s,\mu(s)).
+\]
+由于 $q_\mu$ 和 $\mu$ 都是 $\theta$ 的函数，有
+\begin{equation}
+\nabla_\theta v_\mu(s)=\nabla_\theta q_\mu(s,\mu(s))=\left(\nabla_\theta q_\mu(s,a)\right)\big|_{a=\mu(s)}+\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}. \tag{10.17}\label{eq:10.17}
+\end{equation}
+根据动作值的定义，对任意给定 $(s,a)$，有
+\[
+q_\mu(s,a)=r(s,a)+\gamma\sum_{s'\in\states}p(s'|s,a)v_\mu(s'),
+\]
+其中 $r(s,a)=\sum_r rp(r|s,a)$。由于 $r(s,a)$ 与 $\mu$ 无关，有
+\[
+\nabla_\theta q_\mu(s,a)=0+\gamma\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\mu(s').
+\]
+将上式代入式~\eqref{eq:10.17} 得
+\[
+\nabla_\theta v_\mu(s)=\gamma\sum_{s'\in\states}p(s'|s,\mu(s))\nabla_\theta v_\mu(s')
++\underbrace{\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}}_{u(s)},\qquad s\in\states.
+\]
+由于上式对所有 $s\in\states$ 成立，我们可以将这些方程合并，得到矩阵—向量形式：
+\[
+\underbrace{\begin{bmatrix}\vdots\\ \nabla_\theta v_\mu(s)\\ \vdots\end{bmatrix}}_{\nabla_\theta v_\mu\in\mathbb{R}^{mn}}
+=
+\underbrace{\begin{bmatrix}\vdots\\ u(s)\\ \vdots\end{bmatrix}}_{u\in\mathbb{R}^{mn}}
++\gamma(P_\mu\otimes I_m)
+\underbrace{\begin{bmatrix}\vdots\\ \nabla_\theta v_\mu(s')\\ \vdots\end{bmatrix}}_{\nabla_\theta v_\mu\in\mathbb{R}^{mn}},
+\]
+其中 $n=|\states|$，$m$ 是 $\theta$ 的维数，$P_\mu$ 是状态转移矩阵，满足 $[P_\mu]_{ss'}=p(s'|s,\mu(s))$，$\otimes$ 是克罗内克积。上述矩阵—向量形式可简洁地写为
+\[
+\nabla_\theta v_\mu=u+\gamma(P_\mu\otimes I_m)\nabla_\theta v_\mu,
+\]
+这是关于 $\nabla_\theta v_\mu$ 的线性方程。于是，$\nabla_\theta v_\mu$ 可解为
+\begin{align}
+\nabla_\theta v_\mu&=(I_{mn}-\gamma P_\mu\otimes I_m)^{-1}u\notag\\
+&=(I_n\otimes I_m-\gamma P_\mu\otimes I_m)^{-1}u\notag\\
+&=\left[(I_n-\gamma P_\mu)^{-1}\otimes I_m\right]u.\tag{10.18}\label{eq:10.18}
+\end{align}
+式~\eqref{eq:10.18} 的逐元素形式为
+\begin{align}
+\nabla_\theta v_\mu(s)&=\sum_{s'\in\states}\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}u(s')\notag\\
+&=\sum_{s'\in\states}\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}\left[\nabla_\theta\mu(s')\left(\nabla_a q_\mu(s',a)\right)\big|_{a=\mu(s')}\right].\tag{10.19}\label{eq:10.19}
+\end{align}
+量 $\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}$ 有清晰的概率解释。由于 $(I-\gamma P_\mu)^{-1}=I+\gamma P_\mu+\gamma^2P_\mu^2+\cdots$，有
+\[
+\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}=[I]_{ss'}+\gamma[P_\mu]_{ss'}+\gamma^2[P_\mu^2]_{ss'}+\cdots=\sum_{k=0}^\infty\gamma^k[P_\mu^k]_{ss'}.
+\]
+注意，$[P_\mu^k]_{ss'}$ 是从 $s$ 恰好经过 $k$ 步转移到 $s'$ 的概率（更多信息见框 8.1）。因此，$\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}$ 是从 $s$ 经任意步数转移到 $s'$ 的折扣总概率。记 $\left[(I-\gamma P_\mu)^{-1}\right]_{ss'}\doteq\mathrm{Pr}_\mu(s'|s)$，式~\eqref{eq:10.19} 即导出式~\eqref{eq:10.16}。
+\end{proof}
+\end{advbox}
+
+有了引理 10.1 的准备，我们就可以推导 $J(\theta)$ 的梯度了。
+
+\begin{theorem}[折扣情形下的确定性策略梯度定理]\label{thm:10.3}
+在 $\gamma\in(0,1)$ 的折扣情形下，式~\eqref{eq:10.15} 中 $J(\theta)$ 的梯度为
+\[
+\begin{aligned}
+\nabla_\theta J(\theta)&=\sum_{s\in\states}\rho_\mu(s)\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}\\
+&=\E_{S\sim\rho_\mu}\left[\nabla_\theta\mu(S)\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}\right],
+\end{aligned}
+\]
+其中状态分布 $\rho_\mu$ 为
+\[
+\rho_\mu(s)=\sum_{s'\in\states}d_0(s')\mathrm{Pr}_\mu(s|s'),\qquad s\in\states.
+\]
+这里，$\mathrm{Pr}_\mu(s|s')=\sum_{k=0}^\infty\gamma^k[P_\mu^k]_{s's}=[(I-\gamma P_\mu)^{-1}]_{s's}$ 是在策略 $\mu$ 下从 $s'$ 转移到 $s$ 的折扣总概率。
+\end{theorem}
+
+\begin{advbox}\small
+\begin{proof}[框 10.4：定理 10.3 的证明]\mbox{}\par
+由于 $d_0$ 与 $\mu$ 无关，有
+\[
+\nabla_\theta J(\theta)=\sum_{s\in\states}d_0(s)\nabla_\theta v_\mu(s).
+\]
+将引理 10.1 给出的 $\nabla_\theta v_\mu(s)$ 表达式代入上式得
+\begin{align*}
+\nabla_\theta J(\theta)&=\sum_{s\in\states}d_0(s)\nabla_\theta v_\mu(s)\\
+&=\sum_{s\in\states}d_0(s)\sum_{s'\in\states}\mathrm{Pr}_\mu(s'|s)\nabla_\theta\mu(s')\left(\nabla_a q_\mu(s',a)\right)\big|_{a=\mu(s')}\\
+&=\sum_{s'\in\states}\left(\sum_{s\in\states}d_0(s)\mathrm{Pr}_\mu(s'|s)\right)\nabla_\theta\mu(s')\left(\nabla_a q_\mu(s',a)\right)\big|_{a=\mu(s')}\\
+&\doteq\sum_{s'\in\states}\rho_\mu(s')\nabla_\theta\mu(s')\left(\nabla_a q_\mu(s',a)\right)\big|_{a=\mu(s')}\\
+&=\sum_{s\in\states}\rho_\mu(s)\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}\qquad\text{（将 $s'$ 改为 $s$）}\\
+&=\E_{S\sim\rho_\mu}\left[\nabla_\theta\mu(S)\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}\right].
+\end{align*}
+证明完毕。上述证明与文献~\cite{ref74} 中定理 1 的证明一致。这里我们考虑状态和动作有限的情形。当它们连续时，证明类似，但求和应替换为积分~\cite{ref74}。
+\end{proof}
+\end{advbox}
+
+\textbf{指标 2：平均奖励}\par\medskip
+
+接下来我们推导平均奖励的梯度：
+\begin{align}
+J(\theta)&=\bar{r}_\mu=\sum_{s\in\states}d_\mu(s)r_\mu(s)\notag\\
+&=\E_{S\sim d_\mu}\left[r_\mu(S)\right],\tag{10.20}\label{eq:10.20}
+\end{align}
+其中
+\[
+r_\mu(s)=\E\left[R|s,a=\mu(s)\right]=\sum_r rp(r|s,a=\mu(s))
+\]
+是即时奖励的期望。关于该指标的更多信息可参见第 9.2 节。
+
+$J(\theta)$ 的梯度由下述定理给出。
+
+\begin{theorem}[非折扣情形下的确定性策略梯度定理]\label{thm:10.4}
+在非折扣情形下，式~\eqref{eq:10.20} 中 $J(\theta)$ 的梯度为
+\[
+\begin{aligned}
+\nabla_\theta J(\theta)&=\sum_{s\in\states}d_\mu(s)\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}\\
+&=\E_{S\sim d_\mu}\left[\nabla_\theta\mu(S)\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}\right],
+\end{aligned}
+\]
+其中 $d_\mu$ 是策略 $\mu$ 下状态的平稳分布。
+\end{theorem}
+
+\begin{advbox}\small
+\begin{proof}[框 10.5：定理 10.4 的证明]\mbox{}\par
+由于策略是确定性的，有
+\[
+v_\mu(s)=q_\mu(s,\mu(s)).
+\]
+由于 $q_\mu$ 和 $\mu$ 都是 $\theta$ 的函数，有
+\begin{equation}
+\nabla_\theta v_\mu(s)=\nabla_\theta q_\mu(s,\mu(s))=\left(\nabla_\theta q_\mu(s,a)\right)\big|_{a=\mu(s)}+\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}. \tag{10.21}\label{eq:10.21}
+\end{equation}
+在非折扣情形下，由动作值的定义（第 9.3.2 节）可得
+\begin{align*}
+q_\mu(s,a)&=\E\left[R_{t+1}-\bar{r}_\mu+v_\mu(S_{t+1})|s,a\right]\\
+&=\sum_r p(r|s,a)(r-\bar{r}_\mu)+\sum_{s'}p(s'|s,a)v_\mu(s')\\
+&=r(s,a)-\bar{r}_\mu+\sum_{s'}p(s'|s,a)v_\mu(s').
+\end{align*}
+由于 $r(s,a)=\sum_r rp(r|s,a)$ 与 $\theta$ 无关，有
+\[
+\nabla_\theta q_\mu(s,a)=0-\nabla_\theta\bar{r}_\mu+\sum_{s'}p(s'|s,a)\nabla_\theta v_\mu(s').
+\]
+将上式代入式~\eqref{eq:10.21} 得
+\[
+\nabla_\theta v_\mu(s)=-\nabla_\theta\bar{r}_\mu+\sum_{s'}p(s'|s,\mu(s))\nabla_\theta v_\mu(s')
++\underbrace{\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}}_{u(s)},\qquad s\in\states.
+\]
+上式对所有 $s\in\states$ 成立，我们可以将这些方程合并，得到矩阵—向量形式：
+\[
+\underbrace{\begin{bmatrix}\vdots\\ \nabla_\theta v_\mu(s)\\ \vdots\end{bmatrix}}_{\nabla_\theta v_\mu\in\mathbb{R}^{mn}}
+=-\mathbf{1}_n\otimes\nabla_\theta\bar{r}_\mu
++(P_\mu\otimes I_m)\underbrace{\begin{bmatrix}\vdots\\ \nabla_\theta v_\mu(s')\\ \vdots\end{bmatrix}}_{\nabla_\theta v_\mu\in\mathbb{R}^{mn}}
++\underbrace{\begin{bmatrix}\vdots\\ u(s)\\ \vdots\end{bmatrix}}_{u\in\mathbb{R}^{mn}},
+\]
+其中 $n=|\states|$，$m$ 是 $\theta$ 的维数，$P_\mu$ 是状态转移矩阵，满足 $[P_\mu]_{ss'}=p(s'|s,\mu(s))$，$\otimes$ 是克罗内克积。上述矩阵—向量形式可简洁地写为
+\[
+\nabla_\theta v_\mu=u-\mathbf{1}_n\otimes\nabla_\theta\bar{r}_\mu+(P_\mu\otimes I_m)\nabla_\theta v_\mu,
+\]
+因此
+\begin{equation}
+\mathbf{1}_n\otimes\nabla_\theta\bar{r}_\mu=u+(P_\mu\otimes I_m)\nabla_\theta v_\mu-\nabla_\theta v_\mu. \tag{10.22}\label{eq:10.22}
+\end{equation}
+由于 $d_\mu$ 是平稳分布，有 $d_\mu^TP_\mu=d_\mu^T$。在式~\eqref{eq:10.22} 两边左乘 $d_\mu^T\otimes I_m$ 得
+\begin{align*}
+(d_\mu^T\mathbf{1}_n)\otimes\nabla_\theta\bar{r}_\mu
+&=d_\mu^T\otimes I_m u+(d_\mu^TP_\mu)\otimes I_m\nabla_\theta v_\mu-d_\mu^T\otimes I_m\nabla_\theta v_\mu\\
+&=d_\mu^T\otimes I_m u+d_\mu^T\otimes I_m\nabla_\theta v_\mu-d_\mu^T\otimes I_m\nabla_\theta v_\mu\\
+&=d_\mu^T\otimes I_m u.
+\end{align*}
+由于 $d_\mu^T\mathbf{1}_n=1$，上述方程变为
+\begin{align*}
+\nabla_\theta\bar{r}_\mu&=d_\mu^T\otimes I_m u\\
+&=\sum_{s\in\states}d_\mu(s)u(s)\\
+&=\sum_{s\in\states}d_\mu(s)\nabla_\theta\mu(s)\left(\nabla_a q_\mu(s,a)\right)\big|_{a=\mu(s)}\\
+&=\E_{S\sim d_\mu}\left[\nabla_\theta\mu(S)\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}\right].
+\end{align*}
+证明完毕。
+\end{proof}
+\end{advbox}
+
+\subsection{算法描述}\label{sec:10.4.2}
+
+基于定理 10.2 给出的梯度，我们可以应用梯度上升算法来最大化 $J(\theta)$：
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\E_{S\sim\eta}\left[\nabla_\theta\mu(S)\left(\nabla_a q_\mu(S,a)\right)\big|_{a=\mu(S)}\right].
+\]
+相应的随机梯度上升算法为
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\nabla_\theta\mu(s_t)\left(\nabla_a q_\mu(s_t,a)\right)\big|_{a=\mu(s_t)}.
+\]
+其实现总结在算法 10.4 中。应注意，该算法是\term{离策略的}，因为行为策略 $\beta$ 可能与 $\mu$ 不同。第一，演员是离策略的。我们在给出定理 10.2 时已解释过原因。第二，评论家也是离策略的。必须特别注意为什么评论家是离策略的却不需要重要性采样技术。具体来说，评论家所需的经验样本是 $(s_t,a_t,r_{t+1},s_{t+1},\tilde{a}_{t+1})$，其中 $\tilde{a}_{t+1}=\mu(s_{t+1})$。该经验样本的生成涉及两个策略。第一个是在 $s_t$ 处生成 $a_t$ 的策略，第二个是在 $s_{t+1}$ 处生成 $\tilde{a}_{t+1}$ 的策略。生成 $a_t$ 的第一个策略是行为策略，因为 $a_t$ 用于与环境交互。第二个策略必须是 $\mu$，因为它是评论家要评估的策略。因此，$\mu$ 是目标策略。应注意，$\tilde{a}_{t+1}$ 并不用于在下一时间步与环境交互。因此，$\mu$ 不是行为策略。所以，评论家是离策略的。
+
+如何选择函数 $q(s,a,w)$？提出确定性策略梯度方法的原始研究工作~\cite{ref74} 采用线性函数：$q(s,a,w)=\phi^T(s,a)w$，其中 $\phi(s,a)$ 是特征向量。目前流行用神经网络表示 $q(s,a,w)$，如深度确定性策略梯度（DDPG）方法~\cite{ref75} 所建议的那样。
+
+\begin{algobox}{算法 10.4\quad 确定性策略梯度或确定性演员-评论家}
+\textbf{初始化：}给定行为策略 $\beta(a|s)$。确定性目标策略 $\mu(s,\theta_0)$，其中 $\theta_0$ 是初始参数。值函数 $q(s,a,w_0)$，其中 $w_0$ 是初始参数。$\alpha_w,\alpha_\theta>0$。\par
+\textbf{目标：}学习一个最优策略以最大化 $J(\theta)$。\par
+在每个回合的时间步 $t$，执行：
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 依 $\beta$ 生成 $a_t$，然后观测 $r_{t+1}$、$s_{t+1}$。
+\item \term{TD 误差：}
+\[
+\delta_t=r_{t+1}+\gamma q(s_{t+1},\mu(s_{t+1},\theta_t),w_t)-q(s_t,a_t,w_t)
+\]
+\item \term{演员（策略更新）：}
+\[
+\theta_{t+1}=\theta_t+\alpha_\theta\nabla_\theta\mu(s_t,\theta_t)\left(\nabla_a q(s_t,a,w_t)\right)\big|_{a=\mu(s_t)}
+\]
+\item \term{评论家（值更新）：}
+\[
+w_{t+1}=w_t+\alpha_w\delta_t\nabla_w q(s_t,a_t,w_t)
+\]
+\end{enumerate}
+\end{algobox}
+
+如何选择行为策略 $\beta$？它可以是任何探索性策略。也可以是通过向 $\mu$ 添加噪声得到的随机策略~\cite{ref75}。在这种情况下，$\mu$ 也是行为策略，因而这种方式是在策略实现。
+
+\section{小结}\label{sec:10.5}
+
+本章介绍了演员-评论家方法。内容总结如下。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第~\ref{sec:10.1}~节介绍了最简单的演员-评论家算法，称为 QAC。该算法与上一章介绍的策略梯度算法 REINFORCE 相似。唯一的区别是，QAC 中的 $q$ 值估计依赖 TD 学习，而 REINFORCE 依赖蒙特卡洛估计。
+\item 第~\ref{sec:10.2}~节将 QAC 扩展到优势演员-评论家。文中表明，策略梯度对任何附加基线具有不变性。随后表明，最优基线有助于降低估计方差。
+\item 第~\ref{sec:10.3}~节进一步将优势演员-评论家算法扩展到离策略情形。为此，我们介绍了一种称为重要性采样的重要技术。
+\item 最后，虽然之前介绍的所有策略梯度算法都依赖随机策略，但我们在第~\ref{sec:10.4}~节表明，策略可以被强制为确定性的。我们推导了相应的梯度，并介绍了确定性策略梯度算法。
+\end{itemize}
+
+策略梯度和演员-评论家方法在现代强化学习中被广泛使用。文献中存在大量先进算法，例如 SAC~\cite{ref76,ref77}、TRPO~\cite{ref78}、PPO~\cite{ref79} 和 TD3~\cite{ref80}。此外，单智能体情形也可以扩展到多智能体强化学习~\cite{ref81,ref82,ref83,ref84,ref85}。经验样本也可用于拟合系统模型，以实现基于模型的强化学习~\cite{ref15,ref86,ref87}。分布式强化学习提供了与传统视角根本不同的视角~\cite{ref88,ref89}。强化学习与控制理论之间的关系已在文献~\cite{ref90,ref91,ref92,ref93,ref94,ref95} 中讨论。本书无法涵盖所有这些主题。希望本书打下的基础能帮助读者将来更好地研究它们。
+
+\section{问答}\label{sec:10.6}
+
+\begin{qa}
+\item \textbf{问：}演员-评论家方法与策略梯度方法之间是什么关系？
+
+\textbf{答：}演员-评论家方法实际上就是策略梯度方法。有时我们会交替使用这两个名称。任何策略梯度算法都需要估计动作值。当动作值使用带值函数近似的时序差分学习来估计时，这样的策略梯度算法称为演员-评论家。“演员-评论家”这个名称突出了它的算法结构，即结合了策略更新和值更新两个组成部分。这种结构也是所有强化学习算法所使用的基本结构。
+
+\item \textbf{问：}为什么向演员-评论家方法中引入附加基线很重要？
+
+\textbf{答：}由于策略梯度对任何附加基线具有不变性，我们可以利用基线来降低估计方差。由此产生的算法称为优势演员-评论家。
+
+\item \textbf{问：}重要性采样能否用于除基于策略算法之外的基于值的算法？
+
+\textbf{答：}答案是肯定的。这是因为重要性采样是一种通用技术，用于利用从\term{另一个分布}抽取的一些样本来估计随机变量在\term{某个分布}上的期望。该技术在强化学习中之所以有用，是因为强化学习中的许多问题都是估计期望。例如，在基于值的方法中，动作值或状态值定义为期望。在策略梯度方法中，真实梯度也是一个期望。因此，重要性采样既可用于基于值的算法，也可用于基于策略的算法。事实上，它已被应用于算法 10.3 的基于值部分。
+
+\item \textbf{问：}为什么确定性策略梯度方法是离策略的？
+
+\textbf{答：}确定性情形下的真实梯度不涉及动作随机变量。因此，当我们用样本近似真实梯度时，不需要对动作采样，因而可以使用任何策略。所以，确定性策略梯度方法是离策略的。
+\end{qa}

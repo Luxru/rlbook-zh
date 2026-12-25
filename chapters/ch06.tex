@@ -1,0 +1,644 @@
+\chapter{随机近似}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figs/fig_6_1.pdf}
+  \caption{本书当前所处的位置。}
+  \label{fig:6.1}
+\end{figure}
+
+第 5 章介绍了第一类基于蒙特卡洛估计的无模型强化学习算法。在下一章（第 7 章）中，我们将介绍另一类无模型强化学习算法：时序差分（temporal difference）学习。然而，在进入下一章之前，我们需要按下暂停键，以便更好地做准备。这是因为时序差分算法与我们目前研究过的算法非常不同。许多读者第一次看到时序差分算法时，常常会疑惑这些算法最初是如何设计出来的，以及它们为什么能够有效工作。事实上，前面各章与后续各章之间存在一个知识断层：我们目前研究过的算法是非增量式的，而后续章节将要研究的算法是增量式的。
+
+我们利用本章介绍随机近似（stochastic approximation）的基础知识来填补这一知识断层。尽管本章不介绍任何具体的强化学习算法，但它为学习后续章节奠定了必要的基础。我们将在第 7 章看到，时序差分算法可以看作特殊的随机近似算法。机器学习中广泛使用的著名随机梯度下降算法也将在本章介绍。
+
+\section{动机示例：均值估计}\label{sec:6.1}
+
+接下来，我们通过考察均值估计（mean estimation）问题，演示如何将一个非增量式（non-incremental）算法转换为增量式（incremental）算法。
+
+考虑一个从有限集合 $\mathcal{X}$ 中取值的随机变量 $X$。我们的目标是估计 $\E[X]$。假设我们有一个独立同分布（i.i.d.）样本序列 $\{x_i\}_{i=1}^n$。$X$ 的期望值可以近似为
+\begin{equation}
+\E[X]\approx \bar{x}\doteq \frac{1}{n}\sum_{i=1}^n x_i. \tag{6.1}\label{eq:6.1}
+\end{equation}
+式~\eqref{eq:6.1} 中的近似是蒙特卡洛估计的基本思想，第 5 章已作介绍。根据大数定律，我们知道当 $n\to\infty$ 时 $\bar{x}\to\E[X]$。
+
+接下来我们说明，可以用两种方法计算式~\eqref{eq:6.1} 中的 $\bar{x}$。第一种\term{非增量式}方法先收集所有样本，然后再计算平均值。这种方法的缺点是，如果样本数很大，我们可能不得不等待很长时间，直到收集完所有样本。第二种方法可以避免这一缺点，因为它以\term{增量式}方式计算平均值。具体来说，假设
+\[
+w_{k+1}\doteq \frac{1}{k}\sum_{i=1}^k x_i,\qquad k=1,2,\ldots
+\]
+从而
+\[
+w_k=\frac{1}{k-1}\sum_{i=1}^{k-1}x_i,\qquad k=2,3,\ldots
+\]
+于是，$w_{k+1}$ 可以用 $w_k$ 表示为
+\[
+w_{k+1}=\frac{1}{k}\sum_{i=1}^k x_i
+=\frac{1}{k}\left(\sum_{i=1}^{k-1}x_i+x_k\right)
+=\frac{1}{k}\left((k-1)w_k+x_k\right)
+=w_k-\frac{1}{k}(w_k-x_k).
+\]
+
+因此，我们得到如下增量式算法：
+\begin{equation}
+w_{k+1}=w_k-\frac{1}{k}(w_k-x_k). \tag{6.2}\label{eq:6.2}
+\end{equation}
+该算法可以以增量方式计算均值 $\bar{x}$。可以验证
+\begin{align}
+w_1&=x_1,\nonumber\\
+w_2&=w_1-\frac{1}{1}(w_1-x_1)=x_1,\nonumber\\
+w_3&=w_2-\frac{1}{2}(w_2-x_2)=x_1-\frac{1}{2}(x_1-x_2)=\frac{1}{2}(x_1+x_2),\nonumber\\
+w_4&=w_3-\frac{1}{3}(w_3-x_3)=\frac{1}{3}(x_1+x_2+x_3),\nonumber\\
+&\ \ \vdots\nonumber\\
+w_{k+1}&=\frac{1}{k}\sum_{i=1}^k x_i. \tag{6.3}\label{eq:6.3}
+\end{align}
+
+式~\eqref{eq:6.2} 的优点是，每当我们收到一个样本，就可以立即计算平均值。这个平均值可用于近似 $\bar{x}$，从而近似 $\E[X]$。值得注意的是，由于样本不足，初始阶段的近似可能并不准确。然而，有总比没有好。随着获得更多样本，根据大数定律，估计精度可以逐步提高。此外，也可以定义 $w_{k+1}=\frac{1}{1+k}\sum_{i=1}^{k+1}x_i$ 和 $w_k=\frac{1}{k}\sum_{i=1}^{k}x_i$。这样做不会带来任何显著差别。此时，相应的迭代算法为 $w_{k+1}=w_k-\frac{1}{1+k}(w_k-x_{k+1})$。
+
+此外，考虑一个具有更一般表达式的算法：
+\begin{equation}
+w_{k+1}=w_k-\alpha_k(w_k-x_k). \tag{6.4}\label{eq:6.4}
+\end{equation}
+该算法很重要，本章会频繁使用。它与式~\eqref{eq:6.2} 相同，只是系数 $1/k$ 被替换为 $\alpha_k>0$。由于未给出 $\alpha_k$ 的表达式，我们无法像式~\eqref{eq:6.3} 那样得到 $w_k$ 的显式表达式。然而，我们将在下一节说明，如果 $\{\alpha_k\}$ 满足一些温和的条件，则当 $k\to\infty$ 时 $w_k\to\E[X]$。在第 7 章中，我们将看到时序差分算法具有类似（但更复杂）的表达式。
+
+\section{Robbins-Monro 算法}\label{sec:6.2}
+
+随机近似是指一大类用于求解求根（root-finding）问题或优化问题的随机迭代算法（stochastic iterative algorithm）~\cite{ref24}。与许多其他求根算法（例如基于梯度的算法）相比，随机近似的强大之处在于它不需要目标函数或其导数的表达式。
+
+Robbins-Monro（RM）算法是随机近似领域的开创性工作~\cite{ref24,ref25,ref26,ref27}。著名的随机梯度下降算法是 RM 算法的一种特殊形式，如第~\ref{sec:6.4}~节所示。下面介绍 RM 算法的细节。
+
+假设我们想求方程
+\[
+g(w)=0
+\]
+的根，其中 $w\in\mathbb{R}$ 是未知变量，$g:\mathbb{R}\to\mathbb{R}$ 是一个函数。许多问题都可以表述为求根问题。例如，如果 $J(w)$ 是待优化的目标函数，则该优化问题可以转化为求解 $g(w)\doteq\nabla_w J(w)=0$。此外，形如 $g(w)=c$（其中 $c$ 为常数）的方程，也可以通过将 $g(w)-c$ 重写为一个新函数而转化为上述方程。
+
+如果 $g$ 或其导数的表达式已知，则有许多数值算法可以使用。然而，我们面临的问题是函数 $g$ 的表达式未知。例如，该函数可能由一个人工神经网络表示，而其结构和参数均未知。此外，我们只能获得 $g(w)$ 的带噪观测（noisy observation）：
+\[
+\tilde{g}(w,\eta)=g(w)+\eta,
+\]
+其中 $\eta\in\mathbb{R}$ 是观测误差，它可能服从高斯分布，也可能不服从。总之，这是一个黑箱（black-box）系统，只知道输入 $w$ 和带噪输出 $\tilde{g}(w,\eta)$（见图~\ref{fig:6.2}）。我们的目标是利用 $w$ 和 $\tilde{g}$ 求解 $g(w)=0$。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\textwidth]{figs/fig_6_2.pdf}
+  \caption{利用 $w$ 和 $\tilde{g}$ 求解 $g(w)=0$ 的问题示意图。}
+  \label{fig:6.2}
+\end{figure}
+
+可以求解 $g(w)=0$ 的 RM 算法为
+\begin{equation}
+w_{k+1}=w_k-a_k\tilde{g}(w_k,\eta_k),\qquad k=1,2,3,\ldots \tag{6.5}\label{eq:6.5}
+\end{equation}
+其中 $w_k$ 是根的第 $k$ 次估计，$\tilde{g}(w_k,\eta_k)$ 是第 $k$ 次带噪观测，$a_k$ 是一个正系数。可以看出，RM 算法不需要关于该函数的任何信息，只需要输入和输出。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figs/fig_6_3.pdf}
+  \caption{RM 算法的一个示例。}
+  \label{fig:6.3}
+\end{figure}
+
+为了说明 RM 算法，考虑 $g(w)=w^3-5$ 的例子。真实根为 $5^{1/3}\approx 1.71$。现在假设我们只能观测输入 $w$ 和输出 $\tilde{g}(w)=g(w)+\eta$，其中 $\eta$ 独立同分布，服从均值为零、标准差为 1 的标准正态分布。初始猜测为 $w_1=0$，系数为 $a_k=1/k$。$w_k$ 的演化过程如图~\ref{fig:6.3} 所示。尽管观测受到噪声 $\eta_k$ 的干扰，估计 $w_k$ 仍能收敛到真实根。注意，对于特定函数 $g(w)=w^3-5$，必须适当选择初始猜测 $w_1$ 才能保证收敛。在下一小节中，我们将给出 RM 算法对任意初始猜测都收敛的条件。
+
+\subsection{收敛性质}\label{sec:6.2.1}
+
+为什么式~\eqref{eq:6.5} 中的 RM 算法能找到 $g(w)=0$ 的根？下面我们先用一个例子说明其思想，然后给出严格的收敛分析。
+
+考虑图~\ref{fig:6.4} 所示的例子。在该例中，$g(w)=\tanh(w-1)$。$g(w)=0$ 的真实根为 $w^*=1$。我们应用 RM 算法，取 $w_1=3$、$a_k=1/k$。为了更好地说明收敛的原因，我们简单地设 $\eta_k\equiv 0$，从而 $\tilde{g}(w_k,\eta_k)=g(w_k)$。此时 RM 算法为 $w_{k+1}=w_k-a_k g(w_k)$。RM 算法生成的 $\{w_k\}$ 如图~\ref{fig:6.4} 所示。可以看出，$w_k$ 收敛到真实根 $w^*=1$。
+
+这个简单的例子可以说明 RM 算法为什么收敛。
+\begin{itemize}[leftmargin=1.6em]
+\item 当 $w_k>w^*$ 时，有 $g(w_k)>0$。于是 $w_{k+1}=w_k-a_k g(w_k)<w_k$。如果 $a_k g(w_k)$ 足够小，则 $w^*<w_{k+1}<w_k$。因此，$w_{k+1}$ 比 $w_k$ 更接近 $w^*$。
+\item 当 $w_k<w^*$ 时，有 $g(w_k)<0$。于是 $w_{k+1}=w_k-a_k g(w_k)>w_k$。如果 $|a_k g(w_k)|$ 足够小，则 $w^*>w_{k+1}>w_k$。因此，$w_{k+1}$ 比 $w_k$ 更接近 $w^*$。
+\end{itemize}
+
+无论哪种情况，$w_{k+1}$ 都比 $w_k$ 更接近 $w^*$。因此，直观上 $w_k$ 会收敛到 $w^*$。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\textwidth]{figs/fig_6_4.pdf}
+  \caption{用于说明 RM 算法收敛性的一个例子。}
+  \label{fig:6.4}
+\end{figure}
+
+上述例子很简单，因为假设了观测误差为零。在存在随机观测误差时分析收敛性则并非易事。下面给出一个严格的收敛结果。
+
+\begin{theorem}[Robbins-Monro 定理]\label{thm:6.1}
+在式~\eqref{eq:6.5} 的 Robbins-Monro 算法中，如果
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=0.2em]
+\item 对所有 $w$，$0<c_1\le\nabla_w g(w)\le c_2$；
+\item $\sum_{k=1}^\infty a_k=\infty$ 且 $\sum_{k=1}^\infty a_k^2<\infty$；
+\item $\E[\eta_k|\mathcal{H}_k]=0$ 且 $\E[\eta_k^2|\mathcal{H}_k]<\infty$；
+\end{enumerate}
+其中 $\mathcal{H}_k=\{w_k,w_{k-1},\ldots\}$，则 $w_k$ 几乎必然收敛到满足 $g(w^*)=0$ 的根 $w^*$。
+\end{theorem}
+
+我们将该定理的证明推迟到第~\ref{sec:6.3.3}~节。该定理依赖于\term{几乎必然}（almost sure）收敛的概念，附录~B 将予以介绍。
+
+定理~\ref{thm:6.1} 中的三个条件解释如下。
+\begin{itemize}[leftmargin=1.6em]
+\item 在第一个条件中，$0<c_1\le\nabla_w g(w)$ 表明 $g(w)$ 是单调递增函数。这一条件确保 $g(w)=0$ 的根存在且唯一。如果 $g(w)$ 单调递减，我们可以简单地把 $-g(w)$ 当作一个新的单调递增函数来处理。
+
+作为应用，我们可以把目标函数为 $J(w)$ 的优化问题表述为求根问题：$g(w)\doteq\nabla_w J(w)=0$。在这种情况下，$g(w)$ 单调递增这一条件表明 $J(w)$ 是\term{凸}的（convex），这是优化问题中常采用的假设。
+
+不等式 $\nabla_w g(w)\le c_2$ 表明 $g(w)$ 的梯度有上界。例如，$g(w)=\tanh(w-1)$ 满足这一条件，但 $g(w)=w^3-5$ 不满足。
+
+\item 关于 $\{a_k\}$ 的第二个条件很有趣。我们经常在强化学习算法中看到这样的条件。特别地，条件 $\sum_{k=1}^\infty a_k^2<\infty$ 意味着 $\lim_{n\to\infty}\sum_{k=1}^n a_k^2$ 有上界。它要求当 $k\to\infty$ 时 $a_k$ 收敛到零。条件 $\sum_{k=1}^\infty a_k=\infty$ 意味着 $\lim_{n\to\infty}\sum_{k=1}^n a_k$ 无限大。它要求 $a_k$ 不应过快地收敛到零。这些条件具有有趣的性质，稍后将详细分析。
+
+\item 第三个条件较为宽松。它不要求观测误差 $\eta_k$ 服从高斯分布。一个重要的特例是 $\{\eta_k\}$ 为独立同分布随机序列，且满足 $\E[\eta_k]=0$、$\E[\eta_k^2]<\infty$。此时第三个条件成立，因为 $\eta_k$ 与 $\mathcal{H}_k$ 独立，从而有 $\E[\eta_k|\mathcal{H}_k]=\E[\eta_k]=0$ 以及 $\E[\eta_k^2|\mathcal{H}_k]=\E[\eta_k^2]$。
+\end{itemize}
+
+下面我们更仔细地考察关于系数 $\{a_k\}$ 的第二个条件。
+\begin{itemize}[leftmargin=1.6em]
+\item 第二个条件为什么对 RM 算法的收敛很重要？
+
+当我们稍后给出上述定理的严格证明时，这个问题自然会得到回答。这里，我们想提供一些有启发性的直观解释。
+
+首先，$\sum_{k=1}^\infty a_k^2<\infty$ 表明当 $k\to\infty$ 时 $a_k\to 0$。为什么这一条件重要？假设观测 $\tilde{g}(w_k,\eta_k)$ 始终有界。由于
+\[
+w_{k+1}-w_k=-a_k\tilde{g}(w_k,\eta_k),
+\]
+如果 $a_k\to 0$，则 $a_k\tilde{g}(w_k,\eta_k)\to 0$，从而 $w_{k+1}-w_k\to 0$，这表明当 $k\to\infty$ 时 $w_{k+1}$ 与 $w_k$ 相互接近。否则，如果 $a_k$ 不收敛，则当 $k\to\infty$ 时 $w_k$ 仍可能波动。
+
+其次，$\sum_{k=1}^\infty a_k=\infty$ 表明 $a_k$ 不应过快地收敛到零。为什么这一条件重要？将 $w_2-w_1=-a_1\tilde{g}(w_1,\eta_1)$、$w_3-w_2=-a_2\tilde{g}(w_2,\eta_2)$、$w_4-w_3=-a_3\tilde{g}(w_3,\eta_3)$、$\ldots$ 这些等式两边分别求和，得到
+\[
+w_1-w_\infty=\sum_{k=1}^\infty a_k\tilde{g}(w_k,\eta_k).
+\]
+如果 $\sum_{k=1}^\infty a_k<\infty$，则 $\left|\sum_{k=1}^\infty a_k\tilde{g}(w_k,\eta_k)\right|$ 也有界。令 $b$ 表示该有限上界，使得
+\begin{equation}
+|w_1-w_\infty|=\left|\sum_{k=1}^\infty a_k\tilde{g}(w_k,\eta_k)\right|\le b. \tag{6.6}\label{eq:6.6}
+\end{equation}
+如果初始猜测 $w_1$ 选得远离 $w^*$，使得 $|w_1-w^*|>b$，那么根据式~\eqref{eq:6.6} 不可能有 $w_\infty=w^*$。这表明在这种情况下 RM 算法无法找到真实解 $w^*$。因此，条件 $\sum_{k=1}^\infty a_k=\infty$ 是保证任意初始猜测下收敛所必需的。
+
+\item 什么样的序列满足 $\sum_{k=1}^\infty a_k=\infty$ 和 $\sum_{k=1}^\infty a_k^2<\infty$？
+
+一个典型的序列是
+\[
+a_k=\frac{1}{k}.
+\]
+一方面，有
+\[
+\lim_{n\to\infty}\left(\sum_{k=1}^n\frac{1}{k}-\ln n\right)=\kappa,
+\]
+其中 $\kappa\approx 0.577$ 称为 Euler-Mascheroni 常数（或 Euler 常数）~\cite{ref28}。由于当 $n\to\infty$ 时 $\ln n\to\infty$，我们有
+\[
+\sum_{k=1}^\infty\frac{1}{k}=\infty.
+\]
+事实上，$H_n=\sum_{k=1}^n\frac{1}{k}$ 在数论中称为调和数~\cite{ref29}。另一方面，有
+\[
+\sum_{k=1}^\infty\frac{1}{k^2}=\frac{\pi^2}{6}<\infty.
+\]
+求 $\sum_{k=1}^\infty\frac{1}{k^2}$ 的值被称为巴塞尔问题~\cite{ref30}。
+
+总之，序列 $\{a_k=1/k\}$ 满足定理~\ref{thm:6.1} 中的第二个条件。值得注意的是，稍作修改，例如取 $a_k=1/(k+1)$ 或 $a_k=c_k/k$（其中 $c_k$ 有界），也仍然保持这一条件。
+
+在许多应用中，RM 算法中的 $a_k$ 常被选为足够小的\term{常数}。尽管此时由于 $\sum_{k=1}^\infty a_k^2=\infty$ 而不是 $\sum_{k=1}^\infty a_k^2<\infty$，第二个条件不再满足，但算法仍可在一定意义下收敛~\cite[第 1.5 节]{ref24}。此外，图~\ref{fig:6.3} 所示例子中的 $g(x)=x^3-5$ 不满足第一个条件，但只要初始猜测选择得足够合适（而不是任意），RM 算法仍能找到根。
+\end{itemize}
+
+\subsection{应用于均值估计}\label{sec:6.2.2}
+
+接下来，我们将 Robbins-Monro 定理应用于分析第~\ref{sec:6.1}~节讨论过的均值估计问题。回忆
+\[
+w_{k+1}=w_k+\alpha_k(x_k-w_k)
+\]
+是式~\eqref{eq:6.4} 中的均值估计算法。当 $\alpha_k=1/k$ 时，我们可以得到 $w_{k+1}$ 的解析表达式 $w_{k+1}=1/k\sum_{i=1}^k x_i$。然而，对于一般的 $\alpha_k$ 取值，我们无法得到解析表达式。此时，收敛分析并非易事。我们可以证明，此时的算法是一种特殊的 RM 算法，因此其收敛性自然成立。
+
+具体来说，定义一个函数
+\[
+g(w)\doteq w-\E[X].
+\]
+原始问题是求 $\E[X]$ 的值。该问题被表述为求解 $g(w)=0$ 的求根问题。给定 $w$ 的一个值，我们能获得的带噪观测为 $\tilde{g}\doteq w-x$，其中 $x$ 是 $X$ 的一个样本。注意 $\tilde{g}$ 可以写为
+\begin{align*}
+\tilde{g}(w,\eta)&=w-x\\
+&=w-x+\E[X]-\E[X]\\
+&=(w-\E[X])+(\E[X]-x)\doteq g(w)+\eta,
+\end{align*}
+其中 $\eta\doteq\E[X]-x$。
+
+用于求解该问题的 RM 算法为
+\[
+w_{k+1}=w_k-\alpha_k\tilde{g}(w_k,\eta_k)=w_k-\alpha_k(w_k-x_k),
+\]
+这正是式~\eqref{eq:6.4} 中的算法。因此，如果 $\sum_{k=1}^\infty\alpha_k=\infty$、$\sum_{k=1}^\infty\alpha_k^2<\infty$ 且 $\{x_k\}$ 独立同分布，则定理~\ref{thm:6.1} 保证 $w_k$ 几乎必然收敛到 $\E[X]$。值得一提的是，该收敛性质不依赖于关于 $X$ 分布的任何假设。
+
+\begin{advbox}
+\section{Dvoretzky 收敛定理}\label{sec:6.3}
+
+到目前为止，RM 算法的收敛性尚未得到证明。为此，下面介绍 Dvoretzky 定理~\cite{ref31,ref32}，它是随机近似领域的一个经典结果。该定理可用于分析 RM 算法以及许多强化学习算法的收敛性。
+
+本节数学性稍强。对随机算法收敛性分析感兴趣的读者建议学习本节，否则可以跳过本节。
+
+\begin{theorem}[Dvoretzky 定理]\label{thm:6.2}
+考虑随机过程
+\[
+\Delta_{k+1}=(1-\alpha_k)\Delta_k+\beta_k\eta_k,
+\]
+其中 $\{\alpha_k\}_{k=1}^\infty$、$\{\beta_k\}_{k=1}^\infty$、$\{\eta_k\}_{k=1}^\infty$ 是随机序列，且对所有 $k$ 有 $\alpha_k\ge 0$、$\beta_k\ge 0$。如果满足以下条件，则 $\Delta_k$ 几乎必然收敛到零：
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=0.2em]
+\item $\sum_{k=1}^\infty\alpha_k=\infty$、$\sum_{k=1}^\infty\alpha_k^2<\infty$、$\sum_{k=1}^\infty\beta_k^2<\infty$ 一致地几乎必然成立；
+\item $\E[\eta_k|\mathcal{H}_k]=0$ 且 $\E[\eta_k^2|\mathcal{H}_k]\le C$ 几乎必然成立；
+\end{enumerate}
+其中 $\mathcal{H}_k=\{\Delta_k,\Delta_{k-1},\ldots,\eta_{k-1},\ldots,\alpha_{k-1},\ldots,\beta_{k-1},\ldots\}$。
+\end{theorem}
+
+在给出该定理的证明之前，我们先澄清几个问题。
+\begin{itemize}[leftmargin=1.6em]
+\item 在 RM 算法中，系数序列 $\{\alpha_k\}$ 是确定性的。然而，Dvoretzky 定理允许 $\{\alpha_k\}$、$\{\beta_k\}$ 是依赖于 $\mathcal{H}_k$ 的随机变量。因此，当 $\alpha_k$ 或 $\beta_k$ 是 $\Delta_k$ 的函数时，该定理更有用。
+\item 在第一个条件中，表述为“一致地几乎必然”。这是因为 $\alpha_k$ 和 $\beta_k$ 可能是随机变量，因此其极限的定义必须在随机意义下理解。在第二个条件中，也表述为“几乎必然”。这是因为 $\mathcal{H}_k$ 是随机变量序列，而不是具体数值。因此，$\E[\eta_k|\mathcal{H}_k]$ 和 $\E[\eta_k^2|\mathcal{H}_k]$ 都是随机变量。此时条件期望的定义是在“几乎必然”意义下的（附录~B）。
+\item 定理~\ref{thm:6.2} 的陈述与文献~\cite{ref32} 略有不同，因为定理~\ref{thm:6.2} 在第一个条件中不要求 $\sum_{k=1}^\infty\beta_k=\infty$。当 $\sum_{k=1}^\infty\beta_k<\infty$ 时，特别是在对所有 $k$ 都有 $\beta_k=0$ 的极端情况下，序列仍然可以收敛。
+\end{itemize}
+
+\subsection{Dvoretzky 定理的证明}\label{sec:6.3.1}
+
+Dvoretzky 定理的原始证明由 Dvoretzky 于 1956 年给出~\cite{ref31}。还存在其他证明。下面我们给出一个基于拟鞅（quasimartingale）的证明。利用拟鞅的收敛结果，Dvoretzky 定理的证明是直接的。关于拟鞅的更多信息可参见附录~C。
+
+\begin{proof}[Dvoretzky 定理的证明]
+令 $h_k\doteq\Delta_k^2$。则
+\begin{align*}
+h_{k+1}-h_k&=\Delta_{k+1}^2-\Delta_k^2\\
+&=(\Delta_{k+1}-\Delta_k)(\Delta_{k+1}+\Delta_k)\\
+&=(-\alpha_k\Delta_k+\beta_k\eta_k)[(2-\alpha_k)\Delta_k+\beta_k\eta_k]\\
+&=-\alpha_k(2-\alpha_k)\Delta_k^2+\beta_k^2\eta_k^2+2(1-\alpha_k)\beta_k\eta_k\Delta_k.
+\end{align*}
+对上述等式两边取期望，得到
+\begin{equation}
+\begin{split}
+\E[h_{k+1}-h_k|\mathcal{H}_k]={}&\E[-\alpha_k(2-\alpha_k)\Delta_k^2|\mathcal{H}_k]
++\E[\beta_k^2\eta_k^2|\mathcal{H}_k]\\
+&+\E[2(1-\alpha_k)\beta_k\eta_k\Delta_k|\mathcal{H}_k].
+\end{split}\tag{6.7}\label{eq:6.7}
+\end{equation}
+首先，由于 $\Delta_k$ 包含在 $\mathcal{H}_k$ 中并因而由 $\mathcal{H}_k$ 确定，它可以被提到期望之外（见引理~B.1 的性质 (e)）。其次，考虑 $\alpha_k$、$\beta_k$ 由 $\mathcal{H}_k$ 确定的简单情形。例如，当 $\{\alpha_k\}$ 和 $\{\beta_k\}$ 是 $\Delta_k$ 的函数或确定性序列时，这一情形成立。此时它们也可以被提到期望之外。因此，式~\eqref{eq:6.7} 变为
+\begin{equation}
+\E[h_{k+1}-h_k|\mathcal{H}_k]=-\alpha_k(2-\alpha_k)\Delta_k^2+\beta_k^2\E[\eta_k^2|\mathcal{H}_k]+2(1-\alpha_k)\beta_k\Delta_k\E[\eta_k|\mathcal{H}_k]. \tag{6.8}\label{eq:6.8}
+\end{equation}
+对于第一项，由于 $\sum_{k=1}^\infty\alpha_k^2<\infty$ 蕴含 $\alpha_k\to 0$ 几乎必然，故存在有限的 $n$，使得对所有 $k\ge n$ 都有 $\alpha_k\le 1$ 几乎必然。不失一般性，下面我们只考虑 $\alpha_k\le 1$ 的情形。于是 $-\alpha_k(2-\alpha_k)\Delta_k^2\le 0$。对于第二项，按假设有 $\beta_k^2\E[\eta_k^2|\mathcal{H}_k]\le\beta_k^2C$。第三项等于零，因为按假设有 $\E[\eta_k|\mathcal{H}_k]=0$。因此，式~\eqref{eq:6.8} 变为
+\begin{equation}
+\E[h_{k+1}-h_k|\mathcal{H}_k]=-\alpha_k(2-\alpha_k)\Delta_k^2+\beta_k^2\E[\eta_k^2|\mathcal{H}_k]\le\beta_k^2C, \tag{6.9}\label{eq:6.9}
+\end{equation}
+从而
+\[
+\sum_{k=1}^\infty\E[h_{k+1}-h_k|\mathcal{H}_k]\le\sum_{k=1}^\infty\beta_k^2C<\infty.
+\]
+最后一个不等式来自条件 $\sum_{k=1}^\infty\beta_k^2<\infty$。于是，根据附录~C 中的拟鞅收敛定理，我们断定 $h_k$ 几乎必然收敛。
+
+接下来我们确定 $\Delta_k$ 收敛到什么值。由式~\eqref{eq:6.9} 可得
+\[
+\sum_{k=1}^\infty\alpha_k(2-\alpha_k)\Delta_k^2
+=\sum_{k=1}^\infty\beta_k^2\E[\eta_k^2|\mathcal{H}_k]
+-\sum_{k=1}^\infty\E[h_{k+1}-h_k|\mathcal{H}_k].
+\]
+右端第一项按假设有界。第二项也有界，因为 $h_k$ 收敛，从而 $h_{k+1}-h_k$ 可求和。因此，左端的 $\sum_{k=1}^\infty\alpha_k(2-\alpha_k)\Delta_k^2$ 也有界。由于我们考虑的是 $\alpha_k\le 1$ 的情形，有
+\[
+\infty>\sum_{k=1}^\infty\alpha_k(2-\alpha_k)\Delta_k^2
+\ge\sum_{k=1}^\infty\alpha_k\Delta_k^2\ge 0.
+\]
+因此，$\sum_{k=1}^\infty\alpha_k\Delta_k^2$ 有界。由于 $\sum_{k=1}^\infty\alpha_k=\infty$，必然有 $\Delta_k\to 0$ 几乎必然。
+\end{proof}
+
+\subsection{应用于均值估计}\label{sec:6.3.2}
+
+虽然我们已经利用 RM 定理分析了均值估计算法 $w_{k+1}=w_k+\alpha_k(x_k-w_k)$，下面我们将说明，它的收敛性也可以由 Dvoretzky 定理直接证明。
+
+\begin{proof}
+令 $w^*=\E[X]$。均值估计算法 $w_{k+1}=w_k+\alpha_k(x_k-w_k)$ 可以重写为
+\[
+w_{k+1}-w^*=w_k-w^*+\alpha_k(x_k-w^*+w^*-w_k).
+\]
+令 $\Delta\doteq w-w^*$。则
+\begin{align*}
+\Delta_{k+1}&=\Delta_k+\alpha_k(x_k-w^*-\Delta_k)\\
+&=(1-\alpha_k)\Delta_k+\alpha_k\underbrace{(x_k-w^*)}_{\eta_k}.
+\end{align*}
+由于 $\{x_k\}$ 独立同分布，我们有 $\E[x_k|\mathcal{H}_k]=\E[x_k]=w^*$。因此，$\E[\eta_k|\mathcal{H}_k]=\E[x_k-w^*|\mathcal{H}_k]=0$，且若 $x_k$ 的方差有限，则 $\E[\eta_k^2|\mathcal{H}_k]=\E[x_k^2|\mathcal{H}_k]-(w^*)^2=\E[x_k^2]-(w^*)^2$ 有界。根据 Dvoretzky 定理，我们断定 $\Delta_k$ 收敛到零，从而 $w_k$ 几乎必然收敛到 $w^*=\E[X]$。
+\end{proof}
+
+\subsection{应用于 Robbins-Monro 定理}\label{sec:6.3.3}
+
+现在我们可以利用 Dvoretzky 定理来证明 Robbins-Monro 定理了。
+
+\begin{proof}[Robbins-Monro 定理的证明]
+RM 算法旨在求 $g(w)=0$ 的根。假设根为 $w^*$，满足 $g(w^*)=0$。RM 算法为
+\begin{align*}
+w_{k+1}&=w_k-a_k\tilde{g}(w_k,\eta_k)\\
+&=w_k-a_k[g(w_k)+\eta_k].
+\end{align*}
+于是有
+\[
+w_{k+1}-w^*=w_k-w^*-a_k[g(w_k)-g(w^*)+\eta_k].
+\]
+根据中值定理~\cite{ref7,ref8}，有 $g(w_k)-g(w^*)=\nabla_w g(w'_k)(w_k-w^*)$，其中 $w'_k\in[w_k,w^*]$。令 $\Delta_k\doteq w_k-w^*$。上述方程变为
+\begin{align*}
+\Delta_{k+1}&=\Delta_k-a_k[\nabla_w g(w'_k)(w_k-w^*)+\eta_k]\\
+&=\Delta_k-a_k\nabla_w g(w'_k)\Delta_k+a_k(-\eta_k)\\
+&=[1-a_k\underbrace{\nabla_w g(w'_k)}_{\alpha_k}]\Delta_k+a_k(-\eta_k).
+\end{align*}
+注意，按假设 $\nabla_w g(w)$ 有界，即 $0<c_1\le\nabla_w g(w)\le c_2$。由于按假设 $\sum_{k=1}^\infty a_k=\infty$ 且 $\sum_{k=1}^\infty a_k^2<\infty$，我们知道 $\sum_{k=1}^\infty\alpha_k=\infty$ 且 $\sum_{k=1}^\infty\alpha_k^2<\infty$。因此，Dvoretzky 定理的所有条件都满足，从而 $\Delta_k$ 几乎必然收敛到零。
+\end{proof}
+
+RM 定理的证明展示了 Dvoretzky 定理的强大之处。特别地，证明中的 $\alpha_k$ 是依赖于 $w_k$ 的随机序列，而不是确定性序列。在这种情况下，Dvoretzky 定理仍然适用。
+
+\subsection{Dvoretzky 定理的一个扩展}\label{sec:6.3.4}
+
+下面我们将 Dvoretzky 定理扩展为一个更一般的定理，它可以处理多个变量。这个一般性定理由文献~\cite{ref32} 提出，可用于分析 Q 学习等随机迭代算法的收敛性。
+
+\begin{theorem}\label{thm:6.3}
+考虑实数的一个有限集合 $\mathcal{S}$。对于随机过程
+\[
+\Delta_{k+1}(s)=(1-\alpha_k(s))\Delta_k(s)+\beta_k(s)\eta_k(s),
+\]
+如果对 $s\in\mathcal{S}$ 满足以下条件，则对每个 $s\in\mathcal{S}$，$\Delta_k(s)$ 都几乎必然收敛到零：
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=0.2em]
+\item $\sum_k\alpha_k(s)=\infty$、$\sum_k\alpha_k^2(s)<\infty$、$\sum_k\beta_k^2(s)<\infty$，且 $\E[\beta_k(s)|\mathcal{H}_k]\le\E[\alpha_k(s)|\mathcal{H}_k]$ 一致地几乎必然成立；
+\item $\|\E[\eta_k(s)|\mathcal{H}_k]\|_\infty\le\gamma\|\Delta_k\|_\infty$，其中 $\gamma\in(0,1)$；
+\item $\mathrm{var}[\eta_k(s)|\mathcal{H}_k]\le C(1+\|\Delta_k(s)\|_\infty)^2$，其中 $C$ 为常数。
+\end{enumerate}
+这里，$\mathcal{H}_k=\{\Delta_k,\Delta_{k-1},\ldots,\eta_{k-1},\ldots,\alpha_{k-1},\ldots,\beta_{k-1},\ldots\}$ 表示历史信息。符号 $\|\cdot\|_\infty$ 指最大范数（maximum norm）。
+\end{theorem}
+
+\begin{proof}
+作为一项扩展，该定理可以基于 Dvoretzky 定理证明。细节可参见文献~\cite{ref32}，此处从略。
+\end{proof}
+
+关于该定理，下面给出几点注记。
+\begin{itemize}[leftmargin=1.6em]
+\item 我们首先澄清定理中的一些记号。变量 $s$ 可以看作一个索引。在强化学习的语境中，它表示一个状态或一个状态—动作对。最大范数 $\|\cdot\|_\infty$ 是在一个集合上定义的。它类似于向量的 $L^\infty$ 范数，但有所不同。特别地，$\|\E[\eta_k(s)|\mathcal{H}_k]\|_\infty\doteq\max_{s\in\mathcal{S}}|\E[\eta_k(s)|\mathcal{H}_k]|$，$\|\Delta_k(s)\|_\infty\doteq\max_{s\in\mathcal{S}}|\Delta_k(s)|$。
+\item 该定理比 Dvoretzky 定理更一般。第一，由于采用了最大范数运算，它可以处理多个变量的情形。这对于存在多个状态的强化学习问题很重要。第二，Dvoretzky 定理要求 $\E[\eta_k(s)|\mathcal{H}_k]=0$ 且 $\mathrm{var}[\eta_k(s)|\mathcal{H}_k]\le C$，而该定理只要求期望和方差被误差 $\Delta_k$ 所界定。
+\item 应当注意，$\Delta(s)$ 对所有 $s\in\mathcal{S}$ 的收敛性要求这些条件对每个 $s\in\mathcal{S}$ 都成立。因此，在应用该定理证明强化学习算法的收敛性时，我们需要证明这些条件对每个状态（或状态—动作对）都成立。
+\end{itemize}
+\end{advbox}
+
+\section{随机梯度下降}\label{sec:6.4}
+
+本节介绍随机梯度下降（stochastic gradient descent，SGD）算法，它在机器学习领域中被广泛使用。我们将看到，SGD 是一种特殊的 RM 算法，而均值估计算法是一种特殊的 SGD 算法。
+
+考虑如下优化问题：
+\begin{equation}
+\min_w J(w)=\E[f(w,X)], \tag{6.10}\label{eq:6.10}
+\end{equation}
+其中 $w$ 是待优化的参数，$X$ 是随机变量。期望是关于 $X$ 计算的。这里，$w$ 和 $X$ 既可以是标量，也可以是向量。函数 $f(\cdot)$ 是标量函数。
+
+求解式~\eqref{eq:6.10} 的一种直接方法是梯度下降（gradient descent）。特别地，$\E[f(w,X)]$ 的梯度为 $\nabla_w\E[f(w,X)]=\E[\nabla_w f(w,X)]$。于是，梯度下降算法为
+\begin{equation}
+w_{k+1}=w_k-\alpha_k\nabla_w J(w_k)=w_k-\alpha_k\E[\nabla_w f(w_k,X)]. \tag{6.11}\label{eq:6.11}
+\end{equation}
+在一些温和条件下（例如 $f$ 的凸性），该梯度下降算法可以找到最优解 $w^*$。关于梯度下降算法的预备知识可参见附录~D。
+
+梯度下降算法需要期望值 $\E[\nabla_w f(w_k,X)]$。获得该期望值的一种方法是基于 $X$ 的概率分布。然而，该分布在实践中往往是未知的。另一种方法是收集大量 $X$ 的独立同分布样本 $\{x_i\}_{i=1}^n$，从而将期望值近似为
+\[
+\E[\nabla_w f(w_k,X)]\approx\frac{1}{n}\sum_{i=1}^n\nabla_w f(w_k,x_i).
+\]
+于是，式~\eqref{eq:6.11} 变为
+\begin{equation}
+w_{k+1}=w_k-\frac{\alpha_k}{n}\sum_{i=1}^n\nabla_w f(w_k,x_i). \tag{6.12}\label{eq:6.12}
+\end{equation}
+式~\eqref{eq:6.12} 中算法的一个问题是，它在每次迭代中都需要所有样本。在实践中，如果样本是一个一个收集的，那么每收集一个样本就更新一次 $w$ 是有利的。为此，我们可以使用如下算法：
+\begin{equation}
+w_{k+1}=w_k-\alpha_k\nabla_w f(w_k,x_k), \tag{6.13}\label{eq:6.13}
+\end{equation}
+其中 $x_k$ 是在时间步 $k$ 收集到的样本。这就是著名的\term{随机梯度下降}算法。该算法之所以称为“随机”，是因为它依赖于随机样本 $\{x_k\}$。
+
+与式~\eqref{eq:6.11} 中的梯度下降算法相比，SGD 用\term{随机梯度} $\nabla_w f(w_k,x_k)$ 代替了真实梯度 $\E[\nabla_w f(w,X)]$。由于 $\nabla_w f(w_k,x_k)\neq\E[\nabla_w f(w,X)]$，这样的替换仍能保证当 $k\to\infty$ 时 $w_k\to w^*$ 吗？答案是肯定的。下面我们先给出直观解释，并将严格的收敛性证明推迟到第~\ref{sec:6.4.5}~节。
+
+特别地，由于
+\begin{align*}
+\nabla_w f(w_k,x_k)&=\E[\nabla_w f(w_k,X)]+\big(\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]\big)\\
+&\doteq\E[\nabla_w f(w_k,X)]+\eta_k,
+\end{align*}
+式~\eqref{eq:6.13} 中的 SGD 算法可以重写为
+\[
+w_{k+1}=w_k-\alpha_k\E[\nabla_w f(w_k,X)]-\alpha_k\eta_k.
+\]
+因此，SGD 算法与常规梯度下降算法相同，只是多了一个扰动项 $\alpha_k\eta_k$。由于 $\{x_k\}$ 独立同分布，我们有 $\E_{x_k}[\nabla_w f(w_k,x_k)]=\E_X[\nabla_w f(w_k,X)]$。因此，
+\[
+\E[\eta_k]=\E\big[\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]\big]
+=\E_{x_k}[\nabla_w f(w_k,x_k)]-\E_X[\nabla_w f(w_k,X)]=0.
+\]
+所以，扰动项 $\eta_k$ 的均值为零，这直观上表明它可能不会破坏收敛性质。SGD 收敛性的严格证明将在第~\ref{sec:6.4.5}~节给出。
+
+\subsection{应用于均值估计}\label{sec:6.4.1}
+
+接下来，我们应用 SGD 分析均值估计问题，并说明式~\eqref{eq:6.4} 中的均值估计算法是一种特殊的 SGD 算法。为此，我们将均值估计问题表述为一个优化问题：
+\begin{equation}
+\min_w J(w)=\E\left[\frac{1}{2}\|w-X\|^2\right]\doteq\E[f(w,X)], \tag{6.14}\label{eq:6.14}
+\end{equation}
+其中 $f(w,X)=\|w-X\|^2/2$，梯度为 $\nabla_w f(w,X)=w-X$。通过求解 $\nabla_w J(w)=0$ 可以验证最优解为 $w^*=\E[X]$。因此，该优化问题等价于均值估计问题。
+\begin{itemize}[leftmargin=1.6em]
+\item 求解式~\eqref{eq:6.14} 的梯度下降算法为
+\begin{align*}
+w_{k+1}&=w_k-\alpha_k\nabla_w J(w_k)\\
+&=w_k-\alpha_k\E[\nabla_w f(w_k,X)]\\
+&=w_k-\alpha_k\E[w_k-X].
+\end{align*}
+该梯度下降算法不可用，因为右端的 $\E[w_k-X]$ 或 $\E[X]$ 是未知的（事实上，它正是我们需要求解的量）。
+\item 求解式~\eqref{eq:6.14} 的 SGD 算法为
+\[
+w_{k+1}=w_k-\alpha_k\nabla_w f(w_k,x_k)=w_k-\alpha_k(w_k-x_k),
+\]
+其中 $x_k$ 是在时间步 $k$ 获得的一个样本。值得注意的是，该 SGD 算法与式~\eqref{eq:6.4} 中的迭代均值估计算法相同。因此，式~\eqref{eq:6.4} 是专为求解均值估计问题而设计的一种 SGD 算法。
+\end{itemize}
+
+\subsection{随机梯度下降的收敛模式}\label{sec:6.4.2}
+
+SGD 算法的思想是用随机梯度代替真实梯度。然而，由于随机梯度是随机的，人们可能会问：SGD 的收敛速度是慢的还是随机的？幸运的是，SGD 总体上能够高效收敛。一个有趣的\term{收敛模式}是：当估计 $w_k$ 远离最优解 $w^*$ 时，它的行为与常规梯度下降算法相似；只有当 $w_k$ 接近 $w^*$ 时，SGD 的收敛才表现出更多的随机性。下面给出对这一模式的分析和一个说明性例子。
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{分析：}随机梯度与真实梯度之间的\term{相对误差}为
+\[
+\delta_k\doteq\frac{|\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]|}{|\E[\nabla_w f(w_k,X)]|}.
+\]
+为简单起见，我们考虑 $w$ 和 $\nabla_w f(w,x)$ 均为\term{标量}的情形。由于 $w^*$ 是最优解，故有 $\E[\nabla_w f(w^*,X)]=0$。于是，相对误差可以重写为
+\begin{equation}
+\begin{split}
+\delta_k&=\frac{|\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]|}{|\E[\nabla_w f(w_k,X)]-\E[\nabla_w f(w^*,X)]|}\\
+&=\frac{|\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]|}{|\E[\nabla_w^2 f(\tilde{w}_k,X)(w_k-w^*)]|},
+\end{split}\tag{6.15}\label{eq:6.15}
+\end{equation}
+其中最后一个等式用到中值定理~\cite{ref7,ref8}，且 $\tilde{w}_k\in[w_k,w^*]$。假设 $f$ 严格凸，使得对所有 $w,X$ 都有 $\nabla_w^2 f\ge c>0$。则式~\eqref{eq:6.15} 的分母变为
+\begin{align*}
+\left|\E[\nabla_w^2 f(\tilde{w}_k,X)(w_k-w^*)]\right|
+&=\left|\E[\nabla_w^2 f(\tilde{w}_k,X)]\right||(w_k-w^*)|\\
+&\ge c|w_k-w^*|.
+\end{align*}
+将上述不等式代入式~\eqref{eq:6.15}，得到
+\[
+\delta_k\le
+\frac{\overbrace{\nabla_w f(w_k,x_k)}^{\text{随机梯度}}
+-\overbrace{\E[\nabla_w f(w_k,X)]}^{\text{真实梯度}}}
+{\underbrace{c|w_k-w^*|}_{\text{到最优解的距离}}}.
+\]
+上述不等式揭示了 SGD 一个有趣的收敛模式：相对误差 $\delta_k$ 与 $|w_k-w^*|$ 成反比。因此，当 $|w_k-w^*|$ 很大时，$\delta_k$ 很小。此时，SGD 算法的行为与梯度下降算法相似，从而 $w_k$ 快速收敛到 $w^*$。当 $w_k$ 接近 $w^*$ 时，相对误差 $\delta_k$ 可能很大，收敛表现出更多的随机性。
+\item \textbf{例子：}展示上述分析的一个很好的例子是均值估计问题。考虑式~\eqref{eq:6.14} 中的均值估计问题。当 $w$ 和 $X$ 均为标量时，有 $f(w,X)=|w-X|^2/2$，从而
+\begin{align*}
+\nabla_w f(w,x_k)&=w-x_k,\\
+\E[\nabla_w f(w,x_k)]&=w-\E[X]=w-w^*.
+\end{align*}
+因此，相对误差为
+\[
+\delta_k=\frac{|\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]|}{|\E[\nabla_w f(w_k,X)]|}
+=\frac{|(w_k-x_k)-(w_k-\E[X])|}{|w_k-w^*|}
+=\frac{|\E[X]-x_k|}{|w_k-w^*|}.
+\]
+相对误差的表达式清楚地表明，$\delta_k$ 与 $|w_k-w^*|$ 成反比。因此，当 $w_k$ 远离 $w^*$ 时，相对误差很小，SGD 的行为与梯度下降相似。此外，由于 $\delta_k$ 与 $|\E[X]-x_k|$ 成正比，$\delta_k$ 的均值与 $X$ 的方差成正比。
+\end{itemize}
+
+仿真结果如图~\ref{fig:6.5} 所示。这里，$X\in\mathbb{R}^2$ 表示平面中的一个随机位置。它的分布在以原点为中心、边长为 20 的正方形区域内是均匀的，且 $\E[X]=0$。均值估计基于 100 个独立同分布样本。尽管均值的初始猜测远离真实值，但可以看出 SGD 估计迅速接近原点附近。当估计接近原点时，收敛过程表现出一定的随机性。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figs/fig_6_5.pdf}
+  \caption{用于演示随机梯度下降和小批量梯度下降算法的一个例子。$X\in\mathbb{R}^2$ 的分布在以原点为中心、边长为 20 的正方形区域内是均匀的。均值为 $\E[X]=0$。均值估计基于 100 个独立同分布样本。}
+  \label{fig:6.5}
+\end{figure}
+
+\subsection{随机梯度下降的确定性形式}\label{sec:6.4.3}
+
+式~\eqref{eq:6.13} 中 SGD 的表述涉及随机变量。人们常常会遇到不涉及任何随机变量的 SGD 的确定性表述。
+
+特别地，考虑一个实数集合 $\{x_i\}_{i=1}^n$，其中 $x_i$ 不必是任何随机变量的样本。要求解的优化问题是最小化平均值：
+\[
+\min_w J(w)=\frac{1}{n}\sum_{i=1}^n f(w,x_i),
+\]
+其中 $f(w,x_i)$ 是参数化函数，$w$ 是待优化的参数。求解该问题的梯度下降算法为
+\[
+w_{k+1}=w_k-\alpha_k\nabla_w J(w_k)
+=w_k-\alpha_k\frac{1}{n}\sum_{i=1}^n\nabla_w f(w_k,x_i).
+\]
+假设集合 $\{x_i\}_{i=1}^n$ 很大，而我们每次只能取出一个数。在这种情况下，以增量方式更新 $w_k$ 是有利的：
+\begin{equation}
+w_{k+1}=w_k-\alpha_k\nabla_w f(w_k,x_k). \tag{6.16}\label{eq:6.16}
+\end{equation}
+必须注意，这里的 $x_k$ 是在时间步 $k$ 取出的数，而不是集合 $\{x_i\}_{i=1}^n$ 中的第 $k$ 个元素。
+
+式~\eqref{eq:6.16} 中的算法与 SGD 非常相似，但其问题表述有微妙的不同，因为它不涉及任何随机变量或期望值。于是，许多问题随之产生。例如，这个算法是 SGD 吗？我们应该如何使用有限数集 $\{x_i\}_{i=1}^n$？应该按某种顺序对这些数排序后逐一使用，还是应该从集合中随机抽取一个数？
+
+对上述问题的一个简短回答是：尽管上述表述不涉及随机变量，但我们可以通过引入一个随机变量，将\term{确定性表述}转换为\term{随机表述}。特别地，令 $X$ 是定义在集合 $\{x_i\}_{i=1}^n$ 上的随机变量。假设其概率分布是均匀的，即 $p(X=x_i)=1/n$。那么，确定性优化问题就变为随机优化问题：
+\[
+\min_w J(w)=\frac{1}{n}\sum_{i=1}^n f(w,x_i)=\E[f(w,X)].
+\]
+上述等式中的最后一个等号是严格的，而不是近似的。因此，式~\eqref{eq:6.16} 中的算法就是 SGD，并且如果 $x_k$ 是从 $\{x_i\}_{i=1}^n$ 中独立且均匀地采样得到的，则估计收敛。注意，由于是随机采样，$x_k$ 可能会重复取到 $\{x_i\}_{i=1}^n$ 中的同一个数。
+
+\subsection{BGD、SGD 与小批量梯度下降}\label{sec:6.4.4}
+
+SGD 在每次迭代中使用一个样本，下面我们介绍\term{小批量梯度下降}（mini-batch gradient descent，MBGD），它在每次迭代中使用更多一些样本。当每次迭代都使用所有样本时，该算法称为\term{批量梯度下降}（batch gradient descent，BGD）。
+
+特别地，假设给定 $X$ 的一组随机样本 $\{x_i\}_{i=1}^n$，我们希望找到使 $J(w)=\E[f(w,X)]$ 最小化的最优解。求解该问题的 BGD、SGD 和 MBGD 算法分别为
+\begin{align*}
+w_{k+1}&=w_k-\alpha_k\frac{1}{n}\sum_{i=1}^n\nabla_w f(w_k,x_i), &\text{(BGD)}\\
+w_{k+1}&=w_k-\alpha_k\frac{1}{m}\sum_{j\in\mathcal{I}_k}\nabla_w f(w_k,x_j), &\text{(MBGD)}\\
+w_{k+1}&=w_k-\alpha_k\nabla_w f(w_k,x_k). &\text{(SGD)}
+\end{align*}
+在 BGD 算法中，每次迭代都使用所有样本。当 $n$ 很大时，$(1/n)\sum_{i=1}^n\nabla_w f(w_k,x_i)$ 接近于真实梯度 $\E[\nabla_w f(w_k,X)]$。在 MBGD 算法中，$\mathcal{I}_k$ 是在时刻 $k$ 获得的 $\{1,\ldots,n\}$ 的一个子集，集合的大小为 $|\mathcal{I}_k|=m$。$\mathcal{I}_k$ 中的样本也假设是独立同分布的。在 SGD 算法中，$x_k$ 是在时刻 $k$ 从 $\{x_i\}_{i=1}^n$ 中随机采样得到的。
+
+MBGD 可以看作 SGD 与 BGD 之间的中间版本。与 SGD 相比，MBGD 的随机性更小，因为它使用的样本更多，而不是像 SGD 那样只使用一个样本。与 BGD 相比，MBGD 不要求每次迭代都使用所有样本，因而更加灵活。如果 $m=1$，则 MBGD 变为 SGD。然而，如果 $m=n$，MBGD 可能\term{不会}变为 BGD。这是因为 MBGD 使用随机抽取的 $n$ 个样本，而 BGD 使用全部 $n$ 个数。这 $n$ 个随机抽取的样本可能多次包含同一个数，因而可能没有覆盖 $\{x_i\}_{i=1}^n$ 中的全部 $n$ 个数。
+
+MBGD 的收敛速度总体上快于 SGD。这是因为 SGD 用 $\nabla_w f(w_k,x_k)$ 近似真实梯度，而 MBGD 使用 $(1/m)\sum_{j\in\mathcal{I}_k}\nabla_w f(w_k,x_j)$，后者由于随机性被平均掉而更接近真实梯度。MBGD 算法的收敛性可以类似 SGD 的情形来证明。
+
+展示上述分析的一个很好的例子是均值估计问题。特别地，给定一些数 $\{x_i\}_{i=1}^n$，我们的目标是计算均值 $\bar{x}=\sum_{i=1}^n x_i/n$。该问题可以等价地表述为如下优化问题：
+\[
+\min_w J(w)=\frac{1}{2n}\sum_{i=1}^n\|w-x_i\|^2,
+\]
+其最优解为 $w^*=\bar{x}$。求解该问题的三个算法分别为
+\begin{align*}
+w_{k+1}&=w_k-\alpha_k\frac{1}{n}\sum_{i=1}^n(w_k-x_i)=w_k-\alpha_k(w_k-\bar{x}), &\text{(BGD)}\\
+w_{k+1}&=w_k-\alpha_k\frac{1}{m}\sum_{j\in\mathcal{I}_k}(w_k-x_j)=w_k-\alpha_k\left(w_k-\bar{x}_k^{(m)}\right), &\text{(MBGD)}\\
+w_{k+1}&=w_k-\alpha_k(w_k-x_k), &\text{(SGD)}
+\end{align*}
+其中 $\bar{x}_k^{(m)}=\sum_{j\in\mathcal{I}_k}x_j/m$。此外，如果 $\alpha_k=1/k$，上述方程可以求解如下：
+\begin{align*}
+w_{k+1}&=\frac{1}{k}\sum_{j=1}^k\bar{x}=\bar{x}, &\text{(BGD)}\\
+w_{k+1}&=\frac{1}{k}\sum_{j=1}^k\bar{x}_j^{(m)}, &\text{(MBGD)}\\
+w_{k+1}&=\frac{1}{k}\sum_{j=1}^k x_j. &\text{(SGD)}
+\end{align*}
+上述方程的推导与式~\eqref{eq:6.3} 类似，此处从略。可以看出，BGD 在每一步给出的估计恰好就是最优解 $w^*=\bar{x}$。MBGD 比 SGD 更快收敛到均值，因为 $\bar{x}_k^{(m)}$ 本身已经是一个平均值。
+
+图~\ref{fig:6.5} 给出了一个仿真例子，用于演示 MBGD 的收敛性。令 $\alpha_k=1/k$。结果表明，不同小批量大小的 MBGD 算法都能收敛到均值。$m=50$ 的情形收敛最快，而 $m=1$ 的 SGD 最慢。这与上述分析一致。尽管如此，SGD 的收敛速度仍然很快，尤其是当 $w_k$ 远离 $w^*$ 时。
+
+\subsection{随机梯度下降的收敛性}\label{sec:6.4.5}
+
+SGD 收敛性的严格证明如下。
+
+\begin{theorem}[SGD 的收敛性]\label{thm:6.4}
+对于式~\eqref{eq:6.13} 中的 SGD 算法，如果满足以下条件，则 $w_k$ 几乎必然收敛到 $\nabla_w\E[f(w,X)]=0$ 的根：
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=0.2em]
+\item $0<c_1\le\nabla_w^2 f(w,X)\le c_2$；
+\item $\sum_{k=1}^\infty a_k=\infty$ 且 $\sum_{k=1}^\infty a_k^2<\infty$；
+\item $\{x_k\}_{k=1}^\infty$ 独立同分布。
+\end{enumerate}
+\end{theorem}
+
+下面讨论定理~\ref{thm:6.4} 中的三个条件。
+\begin{itemize}[leftmargin=1.6em]
+\item 条件 (a) 关于 $f$ 的凸性。它要求 $f$ 的曲率有上界和下界。这里，$w$ 是标量，$\nabla_w^2 f(w,X)$ 也是标量。该条件可以推广到向量情形。当 $w$ 是向量时，$\nabla_w^2 f(w,X)$ 就是著名的 Hessian 矩阵。
+\item 条件 (b) 与 RM 算法的条件类似。事实上，SGD 算法是一种特殊的 RM 算法（如方框~6.1 中的证明所示）。在实践中，$a_k$ 常被选为足够小的\term{常数}。尽管此时条件 (b) 不满足，但算法仍可在一定意义下收敛~\cite[第 1.5 节]{ref24}。
+\item 条件 (c) 是一个常见的要求。
+\end{itemize}
+
+\begin{advbox}
+\textbf{方框 6.1：定理~\ref{thm:6.4} 的证明}
+
+下面我们说明 SGD 算法是一种特殊的 RM 算法。于是，SGD 的收敛性自然可由 RM 定理推出。
+
+SGD 要求解的问题是最小化 $J(w)=\E[f(w,X)]$。该问题可以转化为求根问题，即求 $\nabla_w J(w)=\E[\nabla_w f(w,X)]=0$ 的根。令
+\[
+g(w)=\nabla_w J(w)=\E[\nabla_w f(w,X)].
+\]
+则 SGD 旨在求 $g(w)=0$ 的根。这正是 RM 算法所求解的问题。我们可以测量的量为 $\tilde{g}=\nabla_w f(w,x)$，其中 $x$ 是 $X$ 的一个样本。注意 $\tilde{g}$ 可以重写为
+\begin{align*}
+\tilde{g}(w,\eta)&=\nabla_w f(w,x)\\
+&=\E[\nabla_w f(w,X)]+\underbrace{\nabla_w f(w,x)-\E[\nabla_w f(w,X)]}_{\eta}.
+\end{align*}
+于是，用于求解 $g(w)=0$ 的 RM 算法为
+\[
+w_{k+1}=w_k-a_k\tilde{g}(w_k,\eta_k)=w_k-a_k\nabla_w f(w_k,x_k),
+\]
+它与式~\eqref{eq:6.13} 中的 SGD 算法相同。因此，SGD 算法是一种特殊的 RM 算法。下面我们说明定理~\ref{thm:6.1} 中的三个条件都满足。于是，SGD 的收敛性自然可由定理~\ref{thm:6.1} 推出。
+\begin{itemize}[leftmargin=1.6em]
+\item 由于 $\nabla_w g(w)=\nabla_w\E[\nabla_w f(w,X)]=\E[\nabla_w^2 f(w,X)]$，由 $c_1\le\nabla_w^2 f(w,X)\le c_2$ 可得 $c_1\le\nabla_w g(w)\le c_2$。因此，定理~\ref{thm:6.1} 中的第一个条件满足。
+\item 定理~\ref{thm:6.1} 中的第二个条件与本定理中的第二个条件相同。
+\item 定理~\ref{thm:6.1} 中的第三个条件要求 $\E[\eta_k|\mathcal{H}_k]=0$ 且 $\E[\eta_k^2|\mathcal{H}_k]<\infty$。由于 $\{x_k\}$ 独立同分布，对所有 $k$ 都有 $\E_{x_k}[\nabla_w f(w_k,x_k)]=\E[\nabla_w f(w_k,X)]$。因此，
+\[
+\E[\eta_k|\mathcal{H}_k]=\E[\nabla_w f(w_k,x_k)-\E[\nabla_w f(w_k,X)]|\mathcal{H}_k].
+\]
+由于 $\mathcal{H}_k=\{w_k,w_{k-1},\ldots\}$ 且 $x_k$ 与 $\mathcal{H}_k$ 独立，右端第一项变为 $\E[\nabla_w f(w_k,x_k)|\mathcal{H}_k]=\E_{x_k}[\nabla_w f(w_k,x_k)]$。第二项变为 $\E[\E[\nabla_w f(w_k,X)]|\mathcal{H}_k]=\E[\nabla_w f(w_k,X)]$，因为 $\E[\nabla_w f(w_k,X)]$ 是 $w_k$ 的函数。因此，
+\[
+\E[\eta_k|\mathcal{H}_k]=\E_{x_k}[\nabla_w f(w_k,x_k)]-\E[\nabla_w f(w_k,X)]=0.
+\]
+类似地，若对任意 $x$ 和所有 $w$ 都有 $|\nabla_w f(w,x)|<\infty$，则可证明 $\E[\eta_k^2|\mathcal{H}_k]<\infty$。
+\end{itemize}
+由于定理~\ref{thm:6.1} 中的三个条件都满足，SGD 算法的收敛性得证。
+\end{advbox}
+
+\section{小结}\label{sec:6.5}
+
+本章没有介绍新的强化学习算法，而是介绍了随机近似的基础知识，例如 RM 算法和 SGD 算法。与许多其他求根算法相比，RM 算法不需要目标函数或其导数的表达式。我们已说明 SGD 算法是一种特殊的 RM 算法。此外，本章反复讨论的一个重要问题是均值估计。均值估计算法~\eqref{eq:6.4} 是本书介绍的第一个随机迭代算法。我们证明了它是一种特殊的 SGD 算法。我们将在第 7 章看到，时序差分学习算法具有类似的表达式。最后，“随机近似”这一名称最早由 Robbins 和 Monro 于 1951 年使用~\cite{ref25}。关于随机近似的更多信息可参见文献~\cite{ref24}。
+
+\section{问答}\label{sec:6.6}
+
+\begin{qa}
+\item \textbf{问：}什么是随机近似？
+
+\textbf{答：}随机近似是指一大类用于求解求根问题或优化问题的随机迭代算法。
+
+\item \textbf{问：}为什么我们需要学习随机近似？
+
+\textbf{答：}这是因为第 7 章将要介绍的时序差分强化学习算法可以看作随机近似算法。有了本章介绍的知识，我们就能更好地做准备，第一次看到这些算法时也不会感到突兀。
+
+\item \textbf{问：}为什么本章频繁讨论均值估计问题？
+
+\textbf{答：}这是因为状态值和动作值被定义为随机变量的均值。第 7 章介绍的时序差分学习算法类似于用于均值估计的随机近似算法。
+
+\item \textbf{问：}与其他求根算法相比，RM 算法有什么优势？
+
+\textbf{答：}与许多其他求根算法相比，RM 算法的强大之处在于它不需要目标函数或其导数的表达式。因此，它是一种黑箱技术，只需要目标函数的输入和输出。著名的 SGD 算法是 RM 算法的一种特殊形式。
+
+\item \textbf{问：}SGD 的基本思想是什么？
+
+\textbf{答：}SGD 旨在求解涉及随机变量的优化问题。当给定随机变量的概率分布未知时，SGD 仅利用样本就能求解优化问题。从数学上看，SGD 算法可以这样得到：将梯度下降算法中以期望形式表示的真实梯度替换为随机梯度。
+
+\item \textbf{问：}SGD 能快速收敛吗？
+
+\textbf{答：}SGD 具有一种有趣的收敛模式。也就是说，如果估计远离最优解，则收敛过程很快。当估计接近解时，随机梯度的随机性变得有影响，收敛速度随之降低。
+
+\item \textbf{问：}什么是 MBGD？它相对于 SGD 和 BGD 有什么优势？
+
+\textbf{答：}MBGD 可以看作 SGD 与 BGD 之间的中间版本。与 SGD 相比，它的随机性更小，因为它使用的样本更多，而不是像 SGD 那样只使用一个样本。与 BGD 相比，它不要求使用所有样本，因而更加灵活。
+\end{qa}

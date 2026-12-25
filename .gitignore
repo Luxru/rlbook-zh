@@ -1,0 +1,42 @@
+# Build & preview artifacts
+build/
+/*.pdf
+/main_head.png
+/main_songb_head.png
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.bcf
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.thm
+*.toc
+*.vrb
+*.xdv
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS & editor files
+.DS_Store
+._*
+.vscode/
+.idea/
+*.swp
+*~

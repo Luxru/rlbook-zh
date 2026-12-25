@@ -1,0 +1,143 @@
+\chapter{梯度下降预备知识}\label{app:D}
+
+下面介绍梯度下降法（gradient descent）的一些预备知识。梯度下降法是最常用的优化方法之一，也是第 6 章所介绍的随机梯度下降法的基础。
+
+\section{凸性}\label{sec:D.1}
+
+\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.7em]
+\item \textbf{定义：}
+\begin{itemize}[label=--,leftmargin=1.4em,itemsep=0.4em]
+\item \term{凸集}（convex set）：设 $\mathcal{D}$ 是 $\mathbb{R}^n$ 的子集。若对任意 $x,y\in\mathcal{D}$ 和任意 $c\in[0,1]$，都有
+\[
+z\coloneqq cx+(1-c)y\in\mathcal{D},
+\]
+则称该集合为\term{凸集}。
+
+\item \term{凸函数}（convex function）：设 $f:\mathcal{D}\to\mathbb{R}$，其中 $\mathcal{D}$ 是凸集。若对任意 $x,y\in\mathcal{D}$ 和 $c\in[0,1]$，都有
+\[
+f(cx+(1-c)y)\le cf(x)+(1-c)f(y),
+\]
+则称函数 $f(x)$ 为\term{凸函数}。
+\end{itemize}
+
+\item \textbf{凸性条件：}
+\begin{itemize}[label=--,leftmargin=1.4em,itemsep=0.5em]
+\item 一阶条件（first-order condition）：考虑函数 $f:\mathcal{D}\to\mathbb{R}$，其中 $\mathcal{D}$ 是凸集。则 $f$ 为凸函数，若（见文献~\cite{ref106} 第 3.1.3 节）
+\begin{equation}
+f(y)-f(x)\ge\nabla f(x)^T(y-x),\qquad\forall x,y\in\mathcal{D}.
+\tag{D.1}\label{eq:D.1}
+\end{equation}
+当 $x$ 为标量时，$\nabla f(x)$ 表示 $f(x)$ 在 $x$ 处的切线斜率。式~\eqref{eq:D.1} 的几何解释是：点 $(y,f(y))$ 始终位于该切线上方。
+
+\item 二阶条件（second-order condition）：考虑函数 $f:\mathcal{D}\to\mathbb{R}$，其中 $\mathcal{D}$ 是凸集。则 $f$ 为凸函数，若
+\[
+\nabla^2f(x)\succeq0,\qquad\forall x\in\mathcal{D},
+\]
+其中 $\nabla^2f(x)$ 是 Hessian 矩阵（Hessian matrix）。
+\end{itemize}
+
+\item \textbf{凸性程度：}
+
+给定一个凸函数，人们常常关心它的凸性有多强。Hessian 矩阵是描述凸性程度的有用工具。若在某点处 $\nabla^2f(x)$ 接近秩亏（rank deficiency），则函数在该点附近是平坦的，因而\term{弱凸}（weakly convex）。反之，若 $\nabla^2f(x)$ 的最小奇异值（minimum singular value）为正且很大，则函数在该点附近是弯曲的，因而\term{强凸}（strongly convex）。凸性程度会影响梯度下降算法中步长的选择。
+
+$\nabla^2f(x)$ 的上下界在刻画函数凸性方面起着重要作用。
+\begin{itemize}[label=--,leftmargin=1.4em,itemsep=0.5em]
+\item $\nabla^2f(x)$ 的下界：若对所有 $x$ 都有 $\nabla^2f(x)\succeq\ell I_n$，其中 $\ell>0$，则称函数为\term{强凸}或\term{严格凸}（strictly convex）。
+
+\item $\nabla^2f(x)$ 的上界：若 $\nabla^2f(x)$ 有上界，即 $\nabla^2f(x)\preceq LI_n$，则一阶导数 $\nabla f(x)$ 的变化不能任意快；等价地说，函数在某点处不能任意凸。
+
+该上界可由 $\nabla f(x)$ 的 Lipschitz 条件推出，如下所示。
+
+\begin{lemma}\label{lem:D.1}
+设 $f$ 是凸函数。若 $\nabla f(x)$ 以常数 $L$ 满足 Lipschitz 连续，即
+\[
+\|\nabla f(x)-\nabla f(y)\|\le L\|x-y\|,\qquad\forall x,y,
+\]
+则对所有 $x$ 都有 $\nabla^2f(x)\preceq LI_n$。这里，$\|\cdot\|$ 表示欧几里得范数。
+\end{lemma}
+\end{itemize}
+\end{itemize}
+
+\section{梯度下降算法}\label{sec:D.2}
+
+考虑如下优化问题：
+\[
+\min_{x}f(x),
+\]
+其中 $x\in\mathcal{D}\subseteq\mathbb{R}^n$，$f:\mathcal{D}\to\mathbb{R}$。梯度下降算法为
+\begin{equation}
+x_{k+1}=x_k-\alpha_k\nabla f(x_k),\qquad k=0,1,2,\ldots
+\tag{D.2}\label{eq:D.2}
+\end{equation}
+其中 $\alpha_k$ 是一个正的系数，可以是固定的，也可以是时变的。这里，$\alpha_k$ 称为\term{步长}（step size）或\term{学习率}（learning rate）。下面给出关于式~\eqref{eq:D.2} 的一些注记。
+
+\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.7em]
+\item \textbf{变化方向：}$\nabla f(x_k)$ 是一个指向 $f(x_k)$ 增长最快方向的向量。因此，项 $-\alpha_k\nabla f(x_k)$ 使 $x_k$ 沿 $f(x_k)$ 下降最快的方向变化。
+
+\item \textbf{变化幅度：}变化量 $-\alpha_k\nabla f(x_k)$ 的幅度由步长 $\alpha_k$ 和 $\nabla f(x_k)$ 的幅度共同决定。
+\begin{itemize}[label=--,leftmargin=1.4em,itemsep=0.4em]
+\item $\nabla f(x_k)$ 的幅度：当 $x_k$ 接近最优解 $x^*$（此时 $\nabla f(x^*)=0$）时，幅度 $\|\nabla f(x_k)\|$ 很小。此时 $x_k$ 的更新过程较慢，这是合理的，因为我们不希望过于激进地更新 $x$ 而错过最优解。
+
+当 $x_k$ 远离最优解时，$\nabla f(x_k)$ 的幅度可能很大，因此 $x_k$ 的更新过程很快。这同样是合理的，因为我们希望估计值能尽快接近最优解。
+
+\item 步长 $\alpha_k$：若 $\alpha_k$ 很小，则 $-\alpha_k\nabla f(x_k)$ 的幅度很小，因此收敛过程较慢。若 $\alpha_k$ 过大，则 $x_k$ 的更新过程过于激进，这会导致快速收敛或发散。
+
+如何选择 $\alpha_k$？$\alpha_k$ 的选择应取决于 $f(x_k)$ 的凸性程度。若函数在最优解附近是弯曲的（凸性程度强），则步长 $\alpha_k$ 应较小，以保证收敛。若函数在最优解附近是平坦的（凸性程度弱），则步长可以较大，使 $x_k$ 能快速接近最优解。上述直觉将在下面的收敛性分析中得到验证。
+\end{itemize}
+\end{itemize}
+
+\section{收敛性分析}\label{sec:D.3}
+
+下面给出式~\eqref{eq:D.2} 中梯度下降算法收敛性的证明，即证明 $x_k$ 收敛到满足 $\nabla f(x^*)=0$ 的最优解 $x^*$。首先，我们作一些假设。
+
+\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.6em]
+\item \textbf{假设 1：}$f(x)$ 是强凸的，即
+\[
+\nabla^2f(x)\succeq\ell I,
+\]
+其中 $\ell>0$。
+
+\item \textbf{假设 2：}$\nabla f(x)$ 以常数 $L$ 满足 Lipschitz 连续。根据引理~\ref{lem:D.1}，该假设蕴含如下不等式：
+\[
+\nabla^2f(x)\preceq LI_n.
+\]
+\end{itemize}
+
+下面给出收敛性证明。
+
+\begin{proof}
+对任意 $x_{k+1}$ 和 $x_k$，由文献~\cite{ref106} 第 9.1.2 节可得
+\begin{equation}
+f(x_{k+1})=f(x_k)+\nabla f(x_k)^T(x_{k+1}-x_k)+\frac{1}{2}(x_{k+1}-x_k)^T\nabla^2f(z_k)(x_{k+1}-x_k),
+\tag{D.3}\label{eq:D.3}
+\end{equation}
+其中 $z_k$ 是 $x_k$ 与 $x_{k+1}$ 的凸组合。由于假设 $\nabla^2f(z_k)\preceq LI_n$，我们有 $\|\nabla^2f(z_k)\|\le L$。式~\eqref{eq:D.3} 蕴含
+\begin{align*}
+f(x_{k+1})&\le f(x_k)+\nabla f(x_k)^T(x_{k+1}-x_k)+\frac{1}{2}\|\nabla^2f(z_k)\|\|x_{k+1}-x_k\|^2\\
+&\le f(x_k)+\nabla f(x_k)^T(x_{k+1}-x_k)+\frac{L}{2}\|x_{k+1}-x_k\|^2.
+\end{align*}
+将 $x_{k+1}=x_k-\alpha_k\nabla f(x_k)$ 代入上述不等式，得到
+\begin{equation}
+\begin{aligned}
+f(x_{k+1})&\le f(x_k)+\nabla f(x_k)^T(-\alpha_k\nabla f(x_k))+\frac{L}{2}\|\alpha_k\nabla f(x_k)\|^2\\
+&=f(x_k)-\alpha_k\|\nabla f(x_k)\|^2+\frac{\alpha_k^2L}{2}\|\nabla f(x_k)\|^2\\
+&=f(x_k)-\underbrace{\alpha_k\left(1-\frac{\alpha_kL}{2}\right)}_{\eta_k}\|\nabla f(x_k)\|^2.
+\end{aligned}
+\tag{D.4}\label{eq:D.4}
+\end{equation}
+
+下面证明：若选择
+\begin{equation}
+0<\alpha_k<\frac{2}{L},
+\tag{D.5}\label{eq:D.5}
+\end{equation}
+则序列 $\{f(x_k)\}_{k=1}^{\infty}$ 收敛到 $f(x^*)$，其中 $\nabla f(x^*)=0$。首先，式~\eqref{eq:D.5} 蕴含 $\eta_k>0$。于是，式~\eqref{eq:D.4} 蕴含 $f(x_{k+1})\le f(x_k)$。因此，$\{f(x_k)\}$ 是非增序列。其次，由于 $f(x_k)$ 始终以 $f(x^*)$ 为下界，根据定理 C.1 中的单调收敛定理可知，当 $k\to\infty$ 时 $\{f(x_k)\}$ 收敛。假设该序列的极限为 $f^*$。则对式~\eqref{eq:D.4} 两边取极限，得到
+\begin{align*}
+\lim_{k\to\infty}f(x_{k+1})&\le\lim_{k\to\infty}f(x_k)-\lim_{k\to\infty}\eta_k\|\nabla f(x_k)\|^2\\
+&\Leftrightarrow f^*\le f^*-\lim_{k\to\infty}\eta_k\|\nabla f(x_k)\|^2\\
+&\Leftrightarrow 0\le-\lim_{k\to\infty}\eta_k\|\nabla f(x_k)\|^2.
+\end{align*}
+由于 $\eta_k\|\nabla f(x_k)\|^2\ge0$，上述不等式蕴含 $\lim_{k\to\infty}\eta_k\|\nabla f(x_k)\|^2=0$。因此，$x$ 收敛到满足 $\nabla f(x^*)=0$ 的 $x^*$。证明完毕。上述证明受到文献~\cite{ref107} 的启发。
+\end{proof}
+
+式~\eqref{eq:D.5} 中的不等式为如何选择 $\alpha_k$ 提供了有价值的启示。若函数是平坦的（$L$ 较小），则步长可以较大；反之，若函数是强凸的（$L$ 较大），则步长必须足够小，以确保收敛。还有许多其他方法可以证明收敛性，例如压缩映射定理（见文献~\cite{ref108} 引理 3）。关于凸优化的全面介绍可参见文献~\cite{ref106}。

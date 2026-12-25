@@ -1,0 +1,843 @@
+\chapter{策略梯度方法}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/fig_9_1.pdf}
+  \caption{本书当前所处的位置。}
+  \label{fig:9.1}
+\end{figure}
+
+函数近似（function approximation）的思想不仅可以用于表示状态值/动作值，如第 8 章所介绍，也可以用于表示策略，如本章所介绍。到目前为止，本书中的策略一直用表格表示：所有状态的动作概率都存储在一个表中（例如表 9.1）。本章将说明，策略可以用参数化函数表示，记作 $\pi(a|s,\theta)$，其中 $\theta\in\mathbb{R}^m$ 是参数向量。它也可以写成其他形式，例如 $\pi_\theta(a|s)$、$\pi_\theta(a,s)$ 或 $\pi(a,s,\theta)$。
+
+当策略表示为函数时，可以通过优化某些标量指标（scalar metric）来获得最优策略。这种方法称为策略梯度（policy gradient）。策略梯度方法在本书中向前迈进了一大步，因为它是基于策略的（policy-based）。相比之下，本书前面各章讨论的都是基于值的（value-based）方法。策略梯度方法的优点很多。例如，它在处理大型状态/动作空间时更高效。它具有更强的泛化能力，因此在样本使用方面也更高效。
+
+\section{策略的表示：从表格到函数}\label{sec:9.1}
+
+当策略的表示从表格切换为函数时，有必要澄清这两种表示方法之间的区别。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一，如何定义最优策略？当用表格表示时，如果一个策略能够最大化\term{每一个状态值}，则它被定义为最优。当用函数表示时，如果一个策略能够最大化某些\term{标量指标}，则它被定义为最优。
+\item 第二，如何更新策略？当用表格表示时，可以通过直接修改表中的条目来更新策略。当用参数化函数表示时，策略不能再以这种方式更新。相反，它只能通过改变参数 $\theta$ 来更新。
+\item 第三，如何获取某个动作的概率？在表格情形下，可以直接通过查找表中对应的条目来获得某个动作的概率。在函数表示的情形下，我们需要将 $(s,a)$ 输入函数以计算其概率（见图~\ref{fig:9.2}(a)）。根据函数的结构，我们也可以输入一个状态，然后输出所有动作的概率（见图~\ref{fig:9.2}(b)）。
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{cccccc}
+\toprule
+ & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ \\
+\midrule
+$s_1$ & $\pi(a_1|s_1)$ & $\pi(a_2|s_1)$ & $\pi(a_3|s_1)$ & $\pi(a_4|s_1)$ & $\pi(a_5|s_1)$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+$s_9$ & $\pi(a_1|s_9)$ & $\pi(a_2|s_9)$ & $\pi(a_3|s_9)$ & $\pi(a_4|s_9)$ & $\pi(a_5|s_9)$ \\
+\bottomrule
+\end{tabular}
+\caption{策略的表格表示。共有九个状态，每个状态有五个动作。}
+\label{tab:9.1}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figs/fig_9_2.pdf}
+  \caption{策略的函数表示。这些函数可以具有不同的结构。}
+  \label{fig:9.2}
+\end{figure}
+
+\section{定义最优策略的指标}\label{sec:9.2}
+
+策略梯度方法的基本思想总结如下。假设 $J(\theta)$ 是一个标量指标。可以通过基于梯度的算法优化该指标来获得最优策略：
+\[
+\theta_{t+1}=\theta_t+\alpha\nabla_\theta J(\theta_t),
+\]
+其中 $\nabla_\theta J$ 是 $J$ 关于 $\theta$ 的梯度，$t$ 是时间步，$\alpha$ 是优化率。
+
+有了这一基本思想，我们将在本章余下部分回答以下三个问题。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 应该使用什么指标？（第~\ref{sec:9.2}~节）
+\item 如何计算指标的梯度？（第~\ref{sec:9.3}~节）
+\item 如何使用经验样本计算梯度？（第~\ref{sec:9.4}~节）
+\end{itemize}
+
+如果策略由函数表示，则有两类用于定义最优策略的指标。一类基于状态值，另一类基于即时奖励。
+
+\subsection*{指标 1：平均状态值}
+
+第一个指标是\term{平均状态值}（average state value），或简称为\term{平均值}（average value）。它定义为
+\[
+\bar v_\pi=\sum_{s\in\states}d(s)v_\pi(s),
+\]
+其中 $d(s)$ 是状态 $s$ 的权重。它对任意 $s\in\states$ 满足 $d(s)\geq 0$，且 $\sum_{s\in\states}d(s)=1$。因此，我们可以将 $d(s)$ 解释为 $s$ 的概率分布。于是，该指标可以写为
+\[
+\bar v_\pi=\E_{S\sim d}[v_\pi(S)].
+\]
+
+如何选择分布 $d$？这是一个重要问题。有两种情形。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一种也是最简单的一种情形是 $d$ 与策略 $\pi$ \term{无关}。在这种情况下，我们特别将 $d$ 记为 $d_0$，将 $\bar v_\pi$ 记为 $\bar v_\pi^0$，以表明该分布与策略无关。一种情形是将所有状态视为同等重要，并选择 $d_0(s)=1/|\states|$。另一种情形是我们只对某个特定状态 $s_0$ 感兴趣（例如，智能体总是从 $s_0$ 出发）。在这种情况下，我们可以设计
+\[
+d_0(s_0)=1,\qquad d_0(s\neq s_0)=0.
+\]
+\item 第二种情形是 $d$ \term{依赖于}策略 $\pi$。在这种情况下，通常选择 $d$ 为 $d_\pi$，即 $\pi$ 下的\term{平稳分布}（stationary distribution）。$d_\pi$ 的一个基本性质是它满足
+\[
+d_\pi^T P_\pi=d_\pi^T,
+\]
+其中 $P_\pi$ 是状态转移概率矩阵。关于平稳分布的更多信息可以在框~8.1 中找到。
+\end{itemize}
+
+选择 $d_\pi$ 的解释如下。平稳分布反映了马尔可夫决策过程在给定策略下的长期行为。如果一个状态在长期中被频繁访问，则它更重要，应获得更高的权重；如果一个状态很少被访问，则它的重要性低，应获得较低的权重。
+
+顾名思义，$\bar v_\pi$ 是状态值的加权平均。$\theta$ 的不同取值导致 $\bar v_\pi$ 的不同取值。我们的最终目标是找到最优策略（或等价地，最优 $\theta$）以最大化 $\bar v_\pi$。
+
+接下来，我们介绍 $\bar v_\pi$ 的另外两个重要的等价表达式。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 假设智能体遵循给定策略 $\pi(\theta)$ 收集奖励 $\{R_{t+1}\}_{t=0}^\infty$。读者可能经常在文献中看到以下指标：
+\begin{equation}
+J(\theta)=\lim_{n\to\infty}\E\left[\sum_{t=0}^{n}\gamma^t R_{t+1}\right]
+=\E\left[\sum_{t=0}^{\infty}\gamma^t R_{t+1}\right].
+\tag{9.1}\label{eq:9.1}
+\end{equation}
+这个指标乍看之下可能不易解释。事实上，它等于 $\bar v_\pi$。为看出这一点，我们有
+\begin{align*}
+\E\left[\sum_{t=0}^{\infty}\gamma^t R_{t+1}\right]
+&=\sum_{s\in\states}d(s)\E\left[\sum_{t=0}^{\infty}\gamma^t R_{t+1}\Big|S_0=s\right]\\
+&=\sum_{s\in\states}d(s)v_\pi(s)\\
+&=\bar v_\pi.
+\end{align*}
+上式的第一个等号来自全期望公式。第二个等号来自状态值的定义。
+\item 指标 $\bar v_\pi$ 也可以改写为两个向量的内积。具体来说，令
+\[
+v_\pi=[\ldots,v_\pi(s),\ldots]^T\in\mathbb{R}^{|\states|},
+\qquad
+d=[\ldots,d(s),\ldots]^T\in\mathbb{R}^{|\states|}.
+\]
+于是，我们有
+\[
+\bar v_\pi=d^Tv_\pi.
+\]
+这一表达式在我们分析其梯度时会很有用。
+\end{itemize}
+
+\subsection*{指标 2：平均奖励}
+
+第二个指标是\term{平均单步奖励}（average one-step reward），或简称为\term{平均奖励}（average reward）\cite{ref2,ref64,ref65}。具体来说，它定义为
+\begin{align}
+\bar r_\pi&\doteq\sum_{s\in\states}d_\pi(s)r_\pi(s)\nonumber\\
+&=\E_{S\sim d_\pi}[r_\pi(S)],
+\tag{9.2}\label{eq:9.2}
+\end{align}
+其中 $d_\pi$ 是平稳分布，且
+\begin{equation}
+r_\pi(s)\doteq\sum_{a\in\actions}\pi(a|s,\theta)r(s,a)
+=\E_{A\sim\pi(s,\theta)}[r(s,A)|s]
+\tag{9.3}\label{eq:9.3}
+\end{equation}
+是即时奖励的期望。这里，$r(s,a)\doteq\E[R|s,a]=\sum_r rp(r|s,a)$。
+
+接下来，我们给出 $\bar r_\pi$ 的另外两个重要的等价表达式。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 假设智能体遵循给定策略 $\pi(\theta)$ 收集奖励 $\{R_{t+1}\}_{t=0}^\infty$。读者可能经常在文献中看到的一个常见指标是
+\begin{equation}
+J(\theta)=\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\right].
+\tag{9.4}\label{eq:9.4}
+\end{equation}
+这个指标乍看之下可能不易解释。事实上，它等于 $\bar r_\pi$：
+\begin{equation}
+\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\right]
+=\sum_{s\in\states}d_\pi(s)r_\pi(s)=\bar r_\pi.
+\tag{9.5}\label{eq:9.5}
+\end{equation}
+式~\eqref{eq:9.5} 的证明在框~9.1 中给出。
+\item 式~\eqref{eq:9.2} 中的平均奖励 $\bar r_\pi$ 也可以写成两个向量的内积。具体来说，令
+\[
+r_\pi=[\ldots,r_\pi(s),\ldots]^T\in\mathbb{R}^{|\states|},
+\qquad
+d_\pi=[\ldots,d_\pi(s),\ldots]^T\in\mathbb{R}^{|\states|},
+\]
+其中 $r_\pi(s)$ 由式~\eqref{eq:9.3} 定义。于是，显然有
+\[
+\bar r_\pi=\sum_{s\in\states}d_\pi(s)r_\pi(s)=d_\pi^Tr_\pi.
+\]
+这一表达式在我们推导其梯度时会很有用。
+\end{itemize}
+
+\begin{advbox}\small
+\textbf{框 9.1：式~\eqref{eq:9.5} 的证明}
+
+\textbf{第 1 步：}我们首先证明以下等式对任意起始状态 $s_0\in\states$ 都成立：
+\begin{equation}
+\bar r_\pi=\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\Big|S_0=s_0\right].
+\tag{9.6}\label{eq:9.6}
+\end{equation}
+为此，我们注意到
+\begin{align}
+\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\Big|S_0=s_0\right]
+&=\lim_{n\to\infty}\frac1n\sum_{t=0}^{n-1}\E[R_{t+1}|S_0=s_0]\nonumber\\
+&=\lim_{t\to\infty}\E[R_{t+1}|S_0=s_0],
+\tag{9.7}\label{eq:9.7}
+\end{align}
+其中最后一个等号来自切萨罗均值（Cesaro mean，也称为切萨罗求和）的性质。具体来说，如果 $\{a_k\}_{k=1}^\infty$ 是一个收敛序列，且 $\lim_{k\to\infty}a_k$ 存在，那么 $\{1/n\sum_{k=1}^{n}a_k\}_{n=1}^\infty$ 也是一个收敛序列，且 $\lim_{n\to\infty}1/n\sum_{k=1}^{n}a_k=\lim_{k\to\infty}a_k$。
+
+接下来我们更仔细地考察式~\eqref{eq:9.7} 中的 $\E[R_{t+1}|S_0=s_0]$。由全期望公式，我们有
+\begin{align*}
+\E[R_{t+1}|S_0=s_0]
+&=\sum_{s\in\states}\E[R_{t+1}|S_t=s,S_0=s_0]p^{(t)}(s|s_0)\\
+&=\sum_{s\in\states}\E[R_{t+1}|S_t=s]p^{(t)}(s|s_0)\\
+&=\sum_{s\in\states}r_\pi(s)p^{(t)}(s|s_0),
+\end{align*}
+其中 $p^{(t)}(s|s_0)$ 表示从 $s_0$ 恰好经过 $t$ 步转移到 $s$ 的概率。上式的第二个等号来自马尔可夫无记忆性质：在下一个时间步获得的奖励只取决于当前状态，而不取决于之前的状态。
+
+注意，由平稳分布的定义可知
+\[
+\lim_{t\to\infty}p^{(t)}(s|s_0)=d_\pi(s).
+\]
+因此，起始状态 $s_0$ 无关紧要。于是，我们有
+\[
+\lim_{t\to\infty}\E[R_{t+1}|S_0=s_0]
+=\lim_{t\to\infty}\sum_{s\in\states}r_\pi(s)p^{(t)}(s|s_0)
+=\sum_{s\in\states}r_\pi(s)d_\pi(s)=\bar r_\pi.
+\]
+将上述方程代入式~\eqref{eq:9.7} 即得式~\eqref{eq:9.6}。
+
+\textbf{第 2 步：}考虑任意状态分布 $d$。由全期望公式，我们有
+\begin{align*}
+\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\right]
+&=\lim_{n\to\infty}\frac1n\sum_{s\in\states}d(s)\E\left[\sum_{t=0}^{n-1}R_{t+1}\Big|S_0=s\right]\\
+&=\sum_{s\in\states}d(s)\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\Big|S_0=s\right].
+\end{align*}
+由于式~\eqref{eq:9.6} 对任意起始状态都成立，将式~\eqref{eq:9.6} 代入上述方程可得
+\[
+\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\right]
+=\sum_{s\in\states}d(s)\bar r_\pi=\bar r_\pi.
+\]
+证明完成。
+\end{advbox}
+
+\subsection*{一些注记}
+
+到目前为止，我们介绍了两类指标：$\bar v_\pi$ 和 $\bar r_\pi$。每个指标都有若干不同但等价的表达式。它们总结在表~\ref{tab:9.2} 中。我们有时用 $\bar v_\pi$ 特指状态分布为平稳分布 $d_\pi$ 的情形，用 $\bar v_\pi^0$ 指 $d_0$ 与 $\pi$ 无关的情形。下面给出关于这些指标的一些注记。
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{cccc}
+\toprule
+指标 & 表达式 1 & 表达式 2 & 表达式 3 \\
+\midrule
+$\bar v_\pi$ & $\displaystyle\sum_{s\in\states}d(s)v_\pi(s)$ & $\E_{S\sim d}[v_\pi(S)]$ & $\displaystyle\lim_{n\to\infty}\E\left[\sum_{t=0}^{n}\gamma^tR_{t+1}\right]$ \\[6pt]
+$\bar r_\pi$ & $\displaystyle\sum_{s\in\states}d_\pi(s)r_\pi(s)$ & $\E_{S\sim d_\pi}[r_\pi(S)]$ & $\displaystyle\lim_{n\to\infty}\frac1n\E\left[\sum_{t=0}^{n-1}R_{t+1}\right]$ \\
+\bottomrule
+\end{tabular}
+\caption{$\bar v_\pi$ 和 $\bar r_\pi$ 的不同但等价表达式总结。}
+\label{tab:9.2}
+\end{table}
+
+\begin{itemize}[leftmargin=1.6em]
+\item 所有这些指标都是 $\pi$ 的函数。由于 $\pi$ 由 $\theta$ 参数化，这些指标是 $\theta$ 的函数。换言之，$\theta$ 的不同取值可以产生不同的指标值。因此，我们可以搜索 $\theta$ 的最优值来最大化这些指标。这就是策略梯度方法的基本思想。
+\item 两个指标 $\bar v_\pi$ 和 $\bar r_\pi$ 在 $\gamma<1$ 的折扣情形下是等价的。具体来说，可以证明
+\[
+\bar r_\pi=(1-\gamma)\bar v_\pi.
+\]
+上述方程表明，这两个指标可以同时被最大化。该方程的证明将在后面的引理~9.1 中给出。
+\end{itemize}
+
+\section{指标的梯度}\label{sec:9.3}
+
+给定上一节介绍的指标，我们可以使用基于梯度的方法来最大化它们。为此，我们需要先计算这些指标的梯度。本章最重要的理论结果如下面的定理所示。
+
+\begin{theorem}[策略梯度定理]\label{thm:9.1}
+$J(\theta)$ 的梯度为
+\begin{equation}
+\nabla_\theta J(\theta)=\sum_{s\in\states}\eta(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a),
+\tag{9.8}\label{eq:9.8}
+\end{equation}
+其中 $\eta$ 是状态分布，$\nabla_\theta\pi$ 是 $\pi$ 关于 $\theta$ 的梯度。此外，式~\eqref{eq:9.8} 有一个用期望表示的紧凑形式：
+\begin{equation}
+\nabla_\theta J(\theta)=\E_{S\sim\eta,\,A\sim\pi(S,\theta)}
+\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right],
+\tag{9.9}\label{eq:9.9}
+\end{equation}
+其中 $\ln$ 是自然对数。
+\end{theorem}
+
+下面给出关于定理~9.1 的一些重要注记。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 应当注意，定理~9.1 是定理~9.2、定理~9.3 和定理~9.5 中结果的总结。这三个定理处理涉及不同指标以及折扣/无折扣情形的不同场景。这些场景中的梯度都具有相似的表达式，因此被总结在定理~9.1 中。$J(\theta)$ 和 $\eta$ 的具体表达式没有在定理~9.1 中给出，可以在定理~9.2、定理~9.3 和定理~9.5 中找到。特别地，$J(\theta)$ 可以是 $\bar v_\pi^0$、$\bar v_\pi$ 或 $\bar r_\pi$。式~\eqref{eq:9.8} 中的等号可能成为严格等号或近似。分布 $\eta$ 在不同场景中也会变化。
+
+梯度的推导是策略梯度方法中最复杂的部分。对许多读者来说，熟悉定理~9.1 的结果而不了解其证明就足够了。本节余下部分给出的推导细节在数学上较为繁重。建议读者根据自己的兴趣有选择地学习。
+\item 式~\eqref{eq:9.9} 中的表达式比式~\eqref{eq:9.8} 更可取，因为它被表示为一个期望。我们将在第~\ref{sec:9.4}~节中说明，这个真实梯度可以用随机梯度来近似。
+\end{itemize}
+
+为什么式~\eqref{eq:9.8} 可以表示成式~\eqref{eq:9.9}？证明如下。由期望的定义，式~\eqref{eq:9.8} 可以改写为
+\begin{align}
+\nabla_\theta J(\theta)&=\sum_{s\in\states}\eta(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)\nonumber\\
+&=\E_{S\sim\eta}\left[\sum_{a\in\actions}\nabla_\theta\pi(a|S,\theta)q_\pi(S,a)\right].
+\tag{9.10}\label{eq:9.10}
+\end{align}
+此外，$\ln\pi(a|s,\theta)$ 的梯度为
+\[
+\nabla_\theta\ln\pi(a|s,\theta)=\frac{\nabla_\theta\pi(a|s,\theta)}{\pi(a|s,\theta)}.
+\]
+由此可得
+\begin{equation}
+\nabla_\theta\pi(a|s,\theta)=\pi(a|s,\theta)\nabla_\theta\ln\pi(a|s,\theta).
+\tag{9.11}\label{eq:9.11}
+\end{equation}
+将式~\eqref{eq:9.11} 代入式~\eqref{eq:9.10} 可得
+\begin{align*}
+\nabla_\theta J(\theta)&=\E\left[\sum_{a\in\actions}\pi(a|S,\theta)\nabla_\theta\ln\pi(a|S,\theta)q_\pi(S,a)\right]\\
+&=\E_{S\sim\eta,\,A\sim\pi(S,\theta)}\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right].
+\end{align*}
+
+\begin{itemize}[leftmargin=1.6em]
+\item 值得注意的是，$\pi(a|s,\theta)$ 必须对所有 $(s,a)$ 都为正，以确保 $\ln\pi(a|s,\theta)$ 有意义。这可以通过使用 softmax 函数来实现：
+\begin{equation}
+\pi(a|s,\theta)=\frac{e^{h(s,a,\theta)}}{\sum_{a'\in\actions}e^{h(s,a',\theta)}},
+\qquad a\in\actions,
+\tag{9.12}\label{eq:9.12}
+\end{equation}
+其中 $h(s,a,\theta)$ 是一个表示在 $s$ 处选择 $a$ 的偏好的函数。式~\eqref{eq:9.12} 中的策略对任意 $s\in\states$ 满足 $\pi(a|s,\theta)\in(0,1)$ 且 $\sum_{a\in\actions}\pi(a|s,\theta)=1$。该策略可以由神经网络实现。网络的输入是 $s$。输出层是一个 softmax 层，因此网络输出所有 $a$ 的 $\pi(a|s,\theta)$，且输出之和等于 1。示意图见图~\ref{fig:9.2}(b)。
+
+由于对所有 $a$ 都有 $\pi(a|s,\theta)>0$，该策略是随机的，因而具有探索性。该策略并不直接告诉我们该采取哪个动作。相反，动作应根据策略的概率分布生成。
+\end{itemize}
+
+\subsection{折扣情形下梯度的推导}\label{sec:9.3.1}
+
+接下来，我们推导 $\gamma\in(0,1)$ 的折扣情形下指标的梯度。折扣情形下的状态值和动作值定义为
+\begin{align*}
+v_\pi(s)&=\E[R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots|S_t=s],\\
+q_\pi(s,a)&=\E[R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots|S_t=s,A_t=a].
+\end{align*}
+有 $v_\pi(s)=\sum_{a\in\actions}\pi(a|s,\theta)q_\pi(s,a)$，且状态值满足贝尔曼方程。
+
+首先，我们证明 $\bar v_\pi(\theta)$ 和 $\bar r_\pi(\theta)$ 是等价的指标。
+
+\begin{lemma}[$\bar v_\pi(\theta)$ 与 $\bar r_\pi(\theta)$ 的等价性]\label{lem:9.1}
+在 $\gamma\in(0,1)$ 的折扣情形下，有
+\begin{equation}
+\bar r_\pi=(1-\gamma)\bar v_\pi.
+\tag{9.13}\label{eq:9.13}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+注意 $\bar v_\pi(\theta)=d_\pi^Tv_\pi$ 且 $\bar r_\pi(\theta)=d_\pi^Tr_\pi$，其中 $v_\pi$ 和 $r_\pi$ 满足贝尔曼方程 $v_\pi=r_\pi+\gamma P_\pi v_\pi$。在贝尔曼方程两边左乘 $d_\pi^T$ 可得
+\[
+\bar v_\pi=\bar r_\pi+\gamma d_\pi^TP_\pi v_\pi=\bar r_\pi+\gamma d_\pi^Tv_\pi=\bar r_\pi+\gamma\bar v_\pi,
+\]
+这蕴含式~\eqref{eq:9.13}。
+\end{proof}
+
+其次，下面的引理给出了任意 $s$ 的 $v_\pi(s)$ 的梯度。
+
+\begin{lemma}[$v_\pi(s)$ 的梯度]\label{lem:9.2}
+在折扣情形下，对任意 $s\in\states$，有
+\begin{equation}
+\nabla_\theta v_\pi(s)=\sum_{s'\in\states}\mathrm{Pr}_\pi(s'|s)\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a),
+\tag{9.14}\label{eq:9.14}
+\end{equation}
+其中
+\[
+\mathrm{Pr}_\pi(s'|s)\doteq\sum_{k=0}^{\infty}\gamma^k[P_\pi^k]_{ss'}
+=\left[(I_n-\gamma P_\pi)^{-1}\right]_{ss'}
+\]
+是在策略 $\pi$ 下从 $s$ 转移到 $s'$ 的折扣总概率。这里，$[\cdot]_{ss'}$ 表示第 $s$ 行第 $s'$ 列的元素，$[P_\pi^k]_{ss'}$ 是在 $\pi$ 下从 $s$ 恰好经过 $k$ 步转移到 $s'$ 的概率。
+\end{lemma}
+
+\begin{advbox}\small
+\textbf{框 9.2：引理~9.2 的证明}
+
+首先，对任意 $s\in\states$，有
+\begin{align}
+\nabla_\theta v_\pi(s)&=\nabla_\theta\left[\sum_{a\in\actions}\pi(a|s,\theta)q_\pi(s,a)\right]\nonumber\\
+&=\sum_{a\in\actions}\left[\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)+\pi(a|s,\theta)\nabla_\theta q_\pi(s,a)\right],
+\tag{9.15}\label{eq:9.15}
+\end{align}
+其中 $q_\pi(s,a)$ 是由
+\[
+q_\pi(s,a)=r(s,a)+\gamma\sum_{s'\in\states}p(s'|s,a)v_\pi(s')
+\]
+给出的动作值。由于 $r(s,a)=\sum_r rp(r|s,a)$ 与 $\theta$ 无关，我们有
+\[
+\nabla_\theta q_\pi(s,a)=0+\gamma\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s').
+\]
+将此结果代入式~\eqref{eq:9.15} 可得
+\begin{align}
+\nabla_\theta v_\pi(s)&=\sum_{a\in\actions}\left[\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)+\pi(a|s,\theta)\gamma\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s')\right]\nonumber\\
+&=\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)+\gamma\sum_{a\in\actions}\pi(a|s,\theta)\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s').
+\tag{9.16}\label{eq:9.16}
+\end{align}
+值得注意的是，$\nabla_\theta v_\pi$ 出现在上述方程的两边。计算它的一种方法是使用展开技术（unrolling technique）\cite{ref64}。这里，我们使用另一种基于矩阵—向量形式的方法，我们认为它更直接易懂。具体来说，令
+\[
+u(s)\doteq\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a).
+\]
+由于
+\[
+\sum_{a\in\actions}\pi(a|s,\theta)\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s')
+=\sum_{s'\in\states}p(s'|s)\nabla_\theta v_\pi(s')
+=\sum_{s'\in\states}[P_\pi]_{ss'}\nabla_\theta v_\pi(s'),
+\]
+方程~\eqref{eq:9.16} 可以写成矩阵—向量形式
+\[
+\underbrace{\begin{bmatrix}
+\vdots\\ \nabla_\theta v_\pi(s)\\ \vdots
+\end{bmatrix}}_{\nabla_\theta v_\pi\in\mathbb{R}^{mn}}
+=
+\underbrace{\begin{bmatrix}
+\vdots\\ u(s)\\ \vdots
+\end{bmatrix}}_{u\in\mathbb{R}^{mn}}
++\gamma(P_\pi\otimes I_m)
+\underbrace{\begin{bmatrix}
+\vdots\\ \nabla_\theta v_\pi(s')\\ \vdots
+\end{bmatrix}}_{\nabla_\theta v_\pi\in\mathbb{R}^{mn}},
+\]
+它可以简洁地写为
+\[
+\nabla_\theta v_\pi=u+\gamma(P_\pi\otimes I_m)\nabla_\theta v_\pi.
+\]
+这里，$n=|\states|$，$m$ 是参数向量 $\theta$ 的维数。方程中出现克罗内克积 $\otimes$ 的原因是 $\nabla_\theta v_\pi(s)$ 是一个向量。上述方程是关于 $\nabla_\theta v_\pi$ 的线性方程，可以解为
+\begin{align}
+\nabla_\theta v_\pi&=(I_{nm}-\gamma P_\pi\otimes I_m)^{-1}u\nonumber\\
+&=(I_n\otimes I_m-\gamma P_\pi\otimes I_m)^{-1}u\nonumber\\
+&=\left[(I_n-\gamma P_\pi)^{-1}\otimes I_m\right]u.
+\tag{9.17}\label{eq:9.17}
+\end{align}
+对任意状态 $s$，由式~\eqref{eq:9.17} 可得
+\begin{align}
+\nabla_\theta v_\pi(s)&=\sum_{s'\in\states}\left[(I_n-\gamma P_\pi)^{-1}\right]_{ss'}u(s')\nonumber\\
+&=\sum_{s'\in\states}\left[(I_n-\gamma P_\pi)^{-1}\right]_{ss'}\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a).
+\tag{9.18}\label{eq:9.18}
+\end{align}
+量 $[(I_n-\gamma P_\pi)^{-1}]_{ss'}$ 有清晰的概率解释。特别地，由于 $(I_n-\gamma P_\pi)^{-1}=I+\gamma P_\pi+\gamma^2P_\pi^2+\cdots$，我们有
+\[
+\left[(I_n-\gamma P_\pi)^{-1}\right]_{ss'}
+=[I]_{ss'}+\gamma[P_\pi]_{ss'}+\gamma^2[P_\pi^2]_{ss'}+\cdots
+=\sum_{k=0}^{\infty}\gamma^k[P_\pi^k]_{ss'}.
+\]
+注意，$[P_\pi^k]_{ss'}$ 是从 $s$ 恰好经过 $k$ 步转移到 $s'$ 的概率（见框~8.1）。因此，$[(I_n-\gamma P_\pi)^{-1}]_{ss'}$ 是从 $s$ 经过任意步数转移到 $s'$ 的折扣总概率。记 $[(I_n-\gamma P_\pi)^{-1}]_{ss'}\doteq\mathrm{Pr}_\pi(s'|s)$，式~\eqref{eq:9.18} 就变为式~\eqref{eq:9.14}。
+\end{advbox}
+
+利用引理~9.2 的结果，我们就可以推导 $\bar v_\pi^0$ 的梯度。
+
+\begin{theorem}[折扣情形下 $\bar v_\pi^0$ 的梯度]\label{thm:9.2}
+在 $\gamma\in(0,1)$ 的折扣情形下，$\bar v_\pi^0=d_0^Tv_\pi$ 的梯度为
+\[
+\nabla_\theta\bar v_\pi^0=\E\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right],
+\]
+其中 $S\sim\rho_\pi$，$A\sim\pi(S,\theta)$。这里，状态分布 $\rho_\pi$ 为
+\begin{equation}
+\rho_\pi(s)=\sum_{s'\in\states}d_0(s')\mathrm{Pr}_\pi(s|s'),\qquad s\in\states,
+\tag{9.19}\label{eq:9.19}
+\end{equation}
+其中 $\mathrm{Pr}_\pi(s|s')=\sum_{k=0}^{\infty}\gamma^k[P_\pi^k]_{s's}=[(I-\gamma P_\pi)^{-1}]_{s's}$ 是在策略 $\pi$ 下从 $s'$ 转移到 $s$ 的折扣总概率。
+\end{theorem}
+
+\begin{advbox}\small
+\textbf{框 9.3：定理~9.2 的证明}
+
+由于 $d_0(s)$ 与 $\pi$ 无关，我们有
+\[
+\nabla_\theta\bar v_\pi^0=\nabla_\theta\sum_{s\in\states}d_0(s)v_\pi(s)=\sum_{s\in\states}d_0(s)\nabla_\theta v_\pi(s).
+\]
+将引理~9.2 给出的 $\nabla_\theta v_\pi(s)$ 表达式代入上述方程可得
+\begin{align*}
+\nabla_\theta\bar v_\pi^0
+&=\sum_{s\in\states}d_0(s)\nabla_\theta v_\pi(s)
+=\sum_{s\in\states}d_0(s)\sum_{s'\in\states}\mathrm{Pr}_\pi(s'|s)\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a)\\
+&=\sum_{s'\in\states}\left(\sum_{s\in\states}d_0(s)\mathrm{Pr}_\pi(s'|s)\right)\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a)\\
+&\doteq\sum_{s'\in\states}\rho_\pi(s')\sum_{a\in\actions}\nabla_\theta\pi(a|s',\theta)q_\pi(s',a)\\
+&=\sum_{s\in\states}\rho_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)
+\qquad\text{（将 $s'$ 改为 $s$）}\\
+&=\sum_{s\in\states}\rho_\pi(s)\sum_{a\in\actions}\pi(a|s,\theta)\nabla_\theta\ln\pi(a|s,\theta)q_\pi(s,a)\\
+&=\E\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right],
+\end{align*}
+其中 $S\sim\rho_\pi$，$A\sim\pi(S,\theta)$。证明完成。
+\end{advbox}
+
+利用引理~9.1 和引理~9.2，我们可以推导 $\bar r_\pi$ 和 $\bar v_\pi$ 的梯度。
+
+\begin{theorem}[折扣情形下 $\bar r_\pi$ 和 $\bar v_\pi$ 的梯度]\label{thm:9.3}
+在 $\gamma\in(0,1)$ 的折扣情形下，$\bar r_\pi$ 和 $\bar v_\pi$ 的梯度为
+\begin{align*}
+\nabla_\theta\bar r_\pi&=(1-\gamma)\nabla_\theta\bar v_\pi
+\approx\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)\\
+&=\E\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right],
+\end{align*}
+其中 $S\sim d_\pi$，$A\sim\pi(S,\theta)$。这里，当 $\gamma$ 越接近 1 时，近似越准确。
+\end{theorem}
+
+\begin{advbox}\small
+\textbf{框 9.4：定理~9.3 的证明}
+
+由 $\bar v_\pi$ 的定义可得
+\begin{align}
+\nabla_\theta\bar v_\pi&=\nabla_\theta\sum_{s\in\states}d_\pi(s)v_\pi(s)\nonumber\\
+&=\sum_{s\in\states}\nabla_\theta d_\pi(s)v_\pi(s)+\sum_{s\in\states}d_\pi(s)\nabla_\theta v_\pi(s).
+\tag{9.20}\label{eq:9.20}
+\end{align}
+该方程包含两项。一方面，将式~\eqref{eq:9.17} 给出的 $\nabla_\theta v_\pi$ 表达式代入第二项可得
+\begin{align}
+\sum_{s\in\states}d_\pi(s)\nabla_\theta v_\pi(s)
+&=(d_\pi^T\otimes I_m)\nabla_\theta v_\pi\nonumber\\
+&=(d_\pi^T\otimes I_m)\left[(I_n-\gamma P_\pi)^{-1}\otimes I_m\right]u\nonumber\\
+&=\left[d_\pi^T(I_n-\gamma P_\pi)^{-1}\right]\otimes I_mu.
+\tag{9.21}\label{eq:9.21}
+\end{align}
+注意到
+\[
+d_\pi^T(I_n-\gamma P_\pi)^{-1}=\frac1{1-\gamma}d_\pi^T,
+\]
+这可以通过在方程两边乘以 $(I_n-\gamma P_\pi)$ 轻松验证。因此，式~\eqref{eq:9.21} 变为
+\begin{align*}
+\sum_{s\in\states}d_\pi(s)\nabla_\theta v_\pi(s)
+&=\frac1{1-\gamma}d_\pi^T\otimes I_mu\\
+&=\frac1{1-\gamma}\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a).
+\end{align*}
+另一方面，式~\eqref{eq:9.20} 的第一项涉及 $\nabla_\theta d_\pi$。然而，由于第二项包含 $\frac1{1-\gamma}$，当 $\gamma\to 1$ 时第二项占主导，第一项变得可以忽略。因此，
+\[
+\nabla_\theta\bar v_\pi\approx\frac1{1-\gamma}\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a).
+\]
+此外，由 $\bar r_\pi=(1-\gamma)\bar v_\pi$ 可得
+\begin{align*}
+\nabla_\theta\bar r_\pi&=(1-\gamma)\nabla_\theta\bar v_\pi
+\approx\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)\\
+&=\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\pi(a|s,\theta)\nabla_\theta\ln\pi(a|s,\theta)q_\pi(s,a)\\
+&=\E\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right].
+\end{align*}
+上述方程中的近似要求当 $\gamma\to 1$ 时第一项不会趋于无穷。更多信息可参见文献~\cite[第~4~节]{ref66}。
+\end{advbox}
+
+\subsection{无折扣情形下梯度的推导}\label{sec:9.3.2}
+
+接下来，我们说明如何计算 $\gamma=1$ 的无折扣情形下指标的梯度。读者可能会问，为什么在本书到目前为止只考虑折扣情形之后，我们突然开始考虑无折扣情形。事实上，平均奖励 $\bar r_\pi$ 的定义对折扣和无折扣情形都有效。虽然折扣情形下 $\bar r_\pi$ 的梯度是一个近似，但我们将看到它在无折扣情形下的梯度更加优雅。
+
+\subsection*{状态值与泊松方程}
+
+在无折扣情形下，有必要重新定义状态值和动作值。由于奖励的无折扣和 $\E[R_{t+1}+R_{t+2}+R_{t+3}+\cdots|S_t=s]$ 可能发散，状态值和动作值以一种特殊方式定义\cite{ref64}：
+\begin{align*}
+v_\pi(s)&\doteq\E[(R_{t+1}-\bar r_\pi)+(R_{t+2}-\bar r_\pi)+(R_{t+3}-\bar r_\pi)+\cdots|S_t=s],\\
+q_\pi(s,a)&\doteq\E[(R_{t+1}-\bar r_\pi)+(R_{t+2}-\bar r_\pi)+(R_{t+3}-\bar r_\pi)+\cdots|S_t=s,A_t=a],
+\end{align*}
+其中 $\bar r_\pi$ 是平均奖励，它在给定 $\pi$ 时确定。文献中对 $v_\pi(s)$ 有不同的名称，例如差分奖励（differential reward）\cite{ref65} 或偏差（bias）\cite[第~8.2.1~节]{ref2}。可以验证，上面定义的状态值满足以下类贝尔曼方程：
+\begin{equation}
+v_\pi(s)=\sum_a\pi(a|s,\theta)\left[\sum_rp(r|s,a)(r-\bar r_\pi)+\sum_{s'}p(s'|s,a)v_\pi(s')\right].
+\tag{9.22}\label{eq:9.22}
+\end{equation}
+由于 $v_\pi(s)=\sum_{a\in\actions}\pi(a|s,\theta)q_\pi(s,a)$，有 $q_\pi(s,a)=\sum_rp(r|s,a)(r-\bar r_\pi)+\sum_{s'}p(s'|s,a)v_\pi(s')$。式~\eqref{eq:9.22} 的矩阵—向量形式为
+\begin{equation}
+v_\pi=r_\pi-\bar r_\pi\mathbf{1}_n+P_\pi v_\pi,
+\tag{9.23}\label{eq:9.23}
+\end{equation}
+其中 $\mathbf{1}_n=[1,\ldots,1]^T\in\mathbb{R}^n$。式~\eqref{eq:9.23} 与贝尔曼方程类似，它有一个特定名称，称为泊松方程（Poisson equation）\cite{ref65,ref67}。
+
+如何从泊松方程求解 $v_\pi$？答案由下面的定理给出。
+
+\begin{theorem}[泊松方程的解]\label{thm:9.4}
+令
+\begin{equation}
+v_\pi^*=(I_n-P_\pi+\mathbf{1}_nd_\pi^T)^{-1}r_\pi.
+\tag{9.24}\label{eq:9.24}
+\end{equation}
+则 $v_\pi^*$ 是式~\eqref{eq:9.23} 中泊松方程的一个解。此外，泊松方程的任何解都具有以下形式：
+\[
+v_\pi=v_\pi^*+c\mathbf{1}_n,
+\]
+其中 $c\in\mathbb{R}$。
+\end{theorem}
+
+该定理表明，泊松方程的解可能不唯一。
+
+\begin{advbox}\small
+\textbf{框 9.5：定理~9.4 的证明}
+
+我们用三步证明。
+
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{第 1 步：}证明式~\eqref{eq:9.24} 中的 $v_\pi^*$ 是泊松方程的一个解。为简单起见，令
+\[
+A\doteq I_n-P_\pi+\mathbf{1}_nd_\pi^T.
+\]
+则 $v_\pi^*=A^{-1}r_\pi$。$A$ 可逆这一事实将在第 3 步中证明。将 $v_\pi^*=A^{-1}r_\pi$ 代入式~\eqref{eq:9.23} 可得
+\[
+A^{-1}r_\pi=r_\pi-\mathbf{1}_nd_\pi^Tr_\pi+P_\pi A^{-1}r_\pi.
+\]
+如下所示，该方程成立。认识到这一点可得 $(-A^{-1}+I_n-\mathbf{1}_nd_\pi^T+P_\pi A^{-1})r_\pi=0$，从而
+\[
+(-I_n+A-\mathbf{1}_nd_\pi^TA+P_\pi)A^{-1}r_\pi=0.
+\]
+上式方括号中的项为零，因为 $-I_n+A-\mathbf{1}_nd_\pi^TA+P_\pi=-I_n+(I_n-P_\pi+\mathbf{1}_nd_\pi^T)-\mathbf{1}_nd_\pi^T(I_n-P_\pi+\mathbf{1}_nd_\pi^T)+P_\pi=0$。因此，式~\eqref{eq:9.24} 中的 $v_\pi^*$ 是一个解。
+\item \textbf{第 2 步：}解的一般表达式。将 $\bar r_\pi=d_\pi^Tr_\pi$ 代入式~\eqref{eq:9.23} 可得
+\begin{equation}
+v_\pi=r_\pi-\mathbf{1}_nd_\pi^Tr_\pi+P_\pi v_\pi
+\tag{9.25}\label{eq:9.25}
+\end{equation}
+从而
+\begin{equation}
+(I_n-P_\pi)v_\pi=(I_n-\mathbf{1}_nd_\pi^T)r_\pi.
+\tag{9.26}\label{eq:9.26}
+\end{equation}
+注意到 $I_n-P_\pi$ 是奇异的，因为对任意 $\pi$ 都有 $(I_n-P_\pi)\mathbf{1}_n=0$。因此，式~\eqref{eq:9.26} 的解不唯一：如果 $v_\pi^*$ 是一个解，那么对任意 $x\in\mathrm{Null}(I_n-P_\pi)$，$v_\pi^*+x$ 也是一个解。当 $P_\pi$ 不可约时，$\mathrm{Null}(I_n-P_\pi)=\mathrm{span}\{\mathbf{1}_n\}$。于是，泊松方程的任何解都具有表达式 $v_\pi^*+c\mathbf{1}_n$，其中 $c\in\mathbb{R}$。
+\item \textbf{第 3 步：}证明 $A=I_n-P_\pi+\mathbf{1}_nd_\pi^T$ 可逆。由于 $v_\pi^*$ 涉及 $A^{-1}$，有必要证明 $A$ 可逆。分析总结在下面的引理中。
+\end{itemize}
+
+\begin{lemma}\label{lem:9.3}
+矩阵 $I_n-P_\pi+\mathbf{1}_nd_\pi^T$ 可逆，其逆为
+\[
+\left[I_n-(P_\pi-\mathbf{1}_nd_\pi^T)\right]^{-1}
+=\sum_{k=1}^{\infty}(P_\pi^k-\mathbf{1}_nd_\pi^T)+I_n.
+\]
+\end{lemma}
+
+\begin{proof}
+首先，我们不加证明地陈述一些预备事实。设 $\rho(M)$ 是矩阵 $M$ 的谱半径。则当 $\rho(M)<1$ 时 $I-M$ 可逆。此外，$\rho(M)<1$ 当且仅当 $\lim_{k\to\infty}M^k=0$。
+
+基于上述事实，我们接下来证明 $\lim_{k\to\infty}(P_\pi-\mathbf{1}_nd_\pi^T)^k\to 0$，于是 $I_n-(P_\pi-\mathbf{1}_nd_\pi^T)$ 的可逆性立即成立。为此，我们注意到
+\begin{equation}
+(P_\pi-\mathbf{1}_nd_\pi^T)^k=P_\pi^k-\mathbf{1}_nd_\pi^T,\qquad k\geq 1,
+\tag{9.27}\label{eq:9.27}
+\end{equation}
+这可以通过归纳法证明。例如，当 $k=1$ 时，该方程成立。当 $k=2$ 时，我们有
+\begin{align*}
+(P_\pi-\mathbf{1}_nd_\pi^T)^2
+&=(P_\pi-\mathbf{1}_nd_\pi^T)(P_\pi-\mathbf{1}_nd_\pi^T)\\
+&=P_\pi^2-P_\pi\mathbf{1}_nd_\pi^T-\mathbf{1}_nd_\pi^TP_\pi+\mathbf{1}_nd_\pi^T\mathbf{1}_nd_\pi^T\\
+&=P_\pi^2-\mathbf{1}_nd_\pi^T,
+\end{align*}
+其中最后一个等号来自 $P_\pi\mathbf{1}_n=\mathbf{1}_n$、$d_\pi^TP_\pi=d_\pi^T$ 和 $d_\pi^T\mathbf{1}_n=1$。$k\geq 3$ 的情形可以类似证明。
+
+由于 $d_\pi$ 是状态的平稳分布，有 $\lim_{k\to\infty}P_\pi^k=\mathbf{1}_nd_\pi^T$（见框~8.1）。因此，式~\eqref{eq:9.27} 意味着
+\[
+\lim_{k\to\infty}(P_\pi-\mathbf{1}_nd_\pi^T)^k
+=\lim_{k\to\infty}P_\pi^k-\mathbf{1}_nd_\pi^T=0.
+\]
+因此，$\rho(P_\pi-\mathbf{1}_nd_\pi^T)<1$，从而 $I_n-(P_\pi-\mathbf{1}_nd_\pi^T)$ 可逆。此外，该矩阵的逆为
+\begin{align*}
+(I_n-(P_\pi-\mathbf{1}_nd_\pi^T))^{-1}
+&=\sum_{k=0}^{\infty}(P_\pi-\mathbf{1}_nd_\pi^T)^k\\
+&=I_n+\sum_{k=1}^{\infty}(P_\pi-\mathbf{1}_nd_\pi^T)^k\\
+&=I_n+\sum_{k=1}^{\infty}(P_\pi^k-\mathbf{1}_nd_\pi^T)\\
+&=\sum_{k=0}^{\infty}(P_\pi^k-\mathbf{1}_nd_\pi^T)+\mathbf{1}_nd_\pi^T.
+\end{align*}
+证明完成。
+\end{proof}
+
+引理~9.3 的证明受到文献~\cite{ref66} 的启发。然而，文献~\cite{ref66} 中给出的结果 $(I_n-P_\pi+\mathbf{1}_nd_\pi^T)^{-1}=\sum_{k=0}^{\infty}(P_\pi^k-\mathbf{1}_nd_\pi^T)$（\cite{ref66} 中式 (16) 上方的陈述）是不准确的，因为 $\sum_{k=0}^{\infty}(P_\pi^k-\mathbf{1}_nd_\pi^T)$ 是奇异的，这是由于 $\sum_{k=0}^{\infty}(P_\pi^k-\mathbf{1}_nd_\pi^T)\mathbf{1}_n=0$。引理~9.3 纠正了这一不准确之处。
+\end{advbox}
+
+\subsection*{梯度的推导}
+
+尽管在无折扣情形下 $v_\pi$ 的值不唯一，如定理~9.4 所示，但 $\bar r_\pi$ 的值是唯一的。具体来说，由泊松方程可得
+\begin{align*}
+\bar r_\pi\mathbf{1}_n&=r_\pi+(P_\pi-I_n)v_\pi\\
+&=r_\pi+(P_\pi-I_n)(v_\pi^*+c\mathbf{1}_n)\\
+&=r_\pi+(P_\pi-I_n)v_\pi^*.
+\end{align*}
+值得注意的是，未确定的值 $c$ 被消去，因此 $\bar r_\pi$ 唯一。所以，我们可以计算无折扣情形下 $\bar r_\pi$ 的梯度。此外，由于 $v_\pi$ 不唯一，$\bar v_\pi$ 也不唯一。我们不研究无折扣情形下 $\bar v_\pi$ 的梯度。对于感兴趣的读者，值得一提的是，我们可以添加更多约束来从泊松方程唯一地求解 $v_\pi$。例如，通过假设存在一个常返状态（recurrent state），可以确定该常返状态的状态值\cite[第~II~节]{ref65}，从而确定 $c$。还有其他方法可以唯一确定 $v_\pi$。例如，参见文献~\cite{ref2} 中的式 (8.6.5)–(8.6.7)。
+
+无折扣情形下 $\bar r_\pi$ 的梯度由下面给出。
+
+\begin{theorem}[无折扣情形下 $\bar r_\pi$ 的梯度]\label{thm:9.5}
+在无折扣情形下，平均奖励 $\bar r_\pi$ 的梯度为
+\begin{align}
+\nabla_\theta\bar r_\pi&=\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)\nonumber\\
+&=\E\left[\nabla_\theta\ln\pi(A|S,\theta)q_\pi(S,A)\right],
+\tag{9.28}\label{eq:9.28}
+\end{align}
+其中 $S\sim d_\pi$，$A\sim\pi(S,\theta)$。
+\end{theorem}
+
+与定理~9.3 所示的折扣情形相比，无折扣情形下 $\bar r_\pi$ 的梯度更加优雅，因为式~\eqref{eq:9.28} 严格成立，且 $S$ 服从平稳分布。
+
+\begin{advbox}\small
+\textbf{框 9.6：定理~9.5 的证明}
+
+首先，由 $v_\pi(s)=\sum_{a\in\actions}\pi(a|s,\theta)q_\pi(s,a)$ 可得
+\begin{align}
+\nabla_\theta v_\pi(s)&=\nabla_\theta\left[\sum_{a\in\actions}\pi(a|s,\theta)q_\pi(s,a)\right]\nonumber\\
+&=\sum_{a\in\actions}\left[\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)+\pi(a|s,\theta)\nabla_\theta q_\pi(s,a)\right],
+\tag{9.29}\label{eq:9.29}
+\end{align}
+其中 $q_\pi(s,a)$ 是满足
+\begin{align*}
+q_\pi(s,a)&=\sum_rp(r|s,a)(r-\bar r_\pi)+\sum_{s'}p(s'|s,a)v_\pi(s')\\
+&=r(s,a)-\bar r_\pi+\sum_{s'}p(s'|s,a)v_\pi(s')
+\end{align*}
+的动作值。由于 $r(s,a)=\sum_r rp(r|s,a)$ 与 $\theta$ 无关，我们有
+\[
+\nabla_\theta q_\pi(s,a)=0-\nabla_\theta\bar r_\pi+\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s').
+\]
+将此结果代入式~\eqref{eq:9.29} 可得
+\begin{align}
+\nabla_\theta v_\pi(s)&=\sum_{a\in\actions}\left[\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)+\pi(a|s,\theta)\left(-\nabla_\theta\bar r_\pi+\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s')\right)\right]\nonumber\\
+&=\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a)-\nabla_\theta\bar r_\pi
++\sum_{a\in\actions}\pi(a|s,\theta)\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s').
+\tag{9.30}\label{eq:9.30}
+\end{align}
+令
+\[
+u(s)\doteq\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a).
+\]
+由于 $\sum_{a\in\actions}\pi(a|s,\theta)\sum_{s'\in\states}p(s'|s,a)\nabla_\theta v_\pi(s')=\sum_{s'\in\states}p(s'|s)\nabla_\theta v_\pi(s')$，方程~\eqref{eq:9.30} 可以写成矩阵—向量形式
+\[
+\underbrace{\begin{bmatrix}
+\vdots\\ \nabla_\theta v_\pi(s)\\ \vdots
+\end{bmatrix}}_{\nabla_\theta v_\pi\in\mathbb{R}^{mn}}
+=
+\underbrace{\begin{bmatrix}
+\vdots\\ u(s)\\ \vdots
+\end{bmatrix}}_{u\in\mathbb{R}^{mn}}
+-\mathbf{1}_n\otimes\nabla_\theta\bar r_\pi
++(P_\pi\otimes I_m)
+\underbrace{\begin{bmatrix}
+\vdots\\ \nabla_\theta v_\pi(s')\\ \vdots
+\end{bmatrix}}_{\nabla_\theta v_\pi\in\mathbb{R}^{mn}},
+\]
+其中 $n=|\states|$，$m$ 是 $\theta$ 的维数，$\otimes$ 是克罗内克积。上述方程可以简洁地写为
+\[
+\nabla_\theta v_\pi=u-\mathbf{1}_n\otimes\nabla_\theta\bar r_\pi+(P_\pi\otimes I_m)\nabla_\theta v_\pi,
+\]
+从而
+\[
+\mathbf{1}_n\otimes\nabla_\theta\bar r_\pi
+=u+(P_\pi\otimes I_m)\nabla_\theta v_\pi-\nabla_\theta v_\pi.
+\]
+在上述方程两边乘以 $d_\pi^T\otimes I_m$ 可得
+\begin{align*}
+(d_\pi^T\mathbf{1}_n)\otimes\nabla_\theta\bar r_\pi
+&=d_\pi^T\otimes I_mu+(d_\pi^TP_\pi)\otimes I_m\nabla_\theta v_\pi-d_\pi^T\otimes I_m\nabla_\theta v_\pi\\
+&=d_\pi^T\otimes I_mu,
+\end{align*}
+这意味着
+\begin{align*}
+\nabla_\theta\bar r_\pi&=d_\pi^T\otimes I_mu\\
+&=\sum_{s\in\states}d_\pi(s)u(s)\\
+&=\sum_{s\in\states}d_\pi(s)\sum_{a\in\actions}\nabla_\theta\pi(a|s,\theta)q_\pi(s,a).
+\end{align*}
+\end{advbox}
+
+\section{蒙特卡洛策略梯度（REINFORCE）}\label{sec:9.4}
+
+利用定理~9.1 给出的梯度，我们接下来说明如何使用基于梯度的方法优化指标以获得最优策略。
+
+最大化 $J(\theta)$ 的梯度上升算法为
+\begin{align}
+\theta_{t+1}&=\theta_t+\alpha\nabla_\theta J(\theta_t)\nonumber\\
+&=\theta_t+\alpha\E\left[\nabla_\theta\ln\pi(A|S,\theta_t)q_\pi(S,A)\right],
+\tag{9.31}\label{eq:9.31}
+\end{align}
+其中 $\alpha>0$ 是常数学习率。由于式~\eqref{eq:9.31} 中的真实梯度未知，我们可以用随机梯度代替真实梯度，得到以下算法：
+\begin{equation}
+\theta_{t+1}=\theta_t+\alpha\nabla_\theta\ln\pi(a_t|s_t,\theta_t)q_t(s_t,a_t),
+\tag{9.32}\label{eq:9.32}
+\end{equation}
+其中 $q_t(s_t,a_t)$ 是 $q_\pi(s_t,a_t)$ 的近似。如果 $q_t(s_t,a_t)$ 通过蒙特卡洛估计获得，则该算法称为 REINFORCE\cite{ref68} 或蒙特卡洛策略梯度（Monte Carlo policy gradient），它是最早、最简单的策略梯度算法之一。
+
+式~\eqref{eq:9.32} 中的算法很重要，因为许多其他策略梯度算法都可以通过扩展它得到。接下来我们更仔细地考察式~\eqref{eq:9.32} 的解释。由于 $\nabla_\theta\ln\pi(a_t|s_t,\theta_t)=\frac{\nabla_\theta\pi(a_t|s_t,\theta_t)}{\pi(a_t|s_t,\theta_t)}$，我们可以将式~\eqref{eq:9.32} 改写为
+\[
+\theta_{t+1}=\theta_t+\alpha
+\underbrace{\left(\frac{q_t(s_t,a_t)}{\pi(a_t|s_t,\theta_t)}\right)}_{\beta_t}
+\nabla_\theta\pi(a_t|s_t,\theta_t),
+\]
+它可以进一步简洁地写为
+\begin{equation}
+\theta_{t+1}=\theta_t+\alpha\beta_t\nabla_\theta\pi(a_t|s_t,\theta_t).
+\tag{9.33}\label{eq:9.33}
+\end{equation}
+从这个方程可以看出两个重要的解释。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一，由于式~\eqref{eq:9.33} 是一个简单的梯度上升算法，可以得到以下观察结果。
+\begin{itemize}[leftmargin=1.4em,label=$-$]
+\item 如果 $\beta_t\geq 0$，则选择 $(s_t,a_t)$ 的概率被增强。即
+\[
+\pi(a_t|s_t,\theta_{t+1})\geq\pi(a_t|s_t,\theta_t).
+\]
+$\beta_t$ 越大，增强越强。
+\item 如果 $\beta_t<0$，则选择 $(s_t,a_t)$ 的概率降低。即
+\[
+\pi(a_t|s_t,\theta_{t+1})<\pi(a_t|s_t,\theta_t).
+\]
+\end{itemize}
+上述观察结果可以如下证明。当 $\theta_{t+1}-\theta_t$ 足够小时，由泰勒展开可得
+\begin{align*}
+\pi(a_t|s_t,\theta_{t+1})
+&\approx\pi(a_t|s_t,\theta_t)+(\nabla_\theta\pi(a_t|s_t,\theta_t))^T(\theta_{t+1}-\theta_t)\\
+&=\pi(a_t|s_t,\theta_t)+\alpha\beta_t(\nabla_\theta\pi(a_t|s_t,\theta_t))^T(\nabla_\theta\pi(a_t|s_t,\theta_t))
+\qquad\text{（代入式~\eqref{eq:9.33}）}\\
+&=\pi(a_t|s_t,\theta_t)+\alpha\beta_t\|\nabla_\theta\pi(a_t|s_t,\theta_t)\|_2^2.
+\end{align*}
+显然，当 $\beta_t\geq 0$ 时 $\pi(a_t|s_t,\theta_{t+1})\geq\pi(a_t|s_t,\theta_t)$，当 $\beta_t<0$ 时 $\pi(a_t|s_t,\theta_{t+1})<\pi(a_t|s_t,\theta_t)$。
+\item 第二，由于
+\[
+\beta_t=\frac{q_t(s_t,a_t)}{\pi(a_t|s_t,\theta_t)}
+\]
+的表达式，该算法可以在一定程度上取得探索与利用之间的平衡。
+
+一方面，$\beta_t$ 与 $q_t(s_t,a_t)$ 成正比。因此，如果 $(s_t,a_t)$ 的动作值很大，则 $\pi(a_t|s_t,\theta_t)$ 被增强，从而选择 $a_t$ 的概率增加。因此，该算法试图利用具有更大价值的动作。另一方面，当 $q_t(s_t,a_t)>0$ 时，$\beta_t$ 与 $\pi(a_t|s_t,\theta_t)$ 成反比。因此，如果选择 $a_t$ 的概率很小，则 $\pi(a_t|s_t,\theta_t)$ 被增强，从而选择 $a_t$ 的概率增加。因此，该算法试图探索概率较低的动作。
+\end{itemize}
+
+此外，由于式~\eqref{eq:9.32} 使用样本来近似式~\eqref{eq:9.31} 中的真实梯度，理解样本应如何获得是很重要的。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 如何采样 $S$？真实梯度 $\E[\nabla_\theta\ln\pi(A|S,\theta_t)q_\pi(S,A)]$ 中的 $S$ 应服从分布 $\eta$，$\eta$ 是平稳分布 $d_\pi$ 或式~\eqref{eq:9.19} 中的折扣总概率分布 $\rho_\pi$。$d_\pi$ 和 $\rho_\pi$ 都表示在 $\pi$ 下表现出的长期行为。
+\item 如何采样 $A$？$\E[\nabla_\theta\ln\pi(A|S,\theta_t)q_\pi(S,A)]$ 中的 $A$ 应服从 $\pi(A|S,\theta)$ 的分布。采样 $A$ 的理想方式是按照 $\pi(a|s_t,\theta_t)$ 选择 $a_t$。因此，策略梯度算法是在策略的（on-policy）。
+\end{itemize}
+
+不幸的是，由于样本使用效率低，采样 $S$ 和 $A$ 的理想方式在实践中并未被严格遵循。式~\eqref{eq:9.32} 的一种更样本高效的实现在算法~9.1 中给出。在该实现中，首先遵循 $\pi(\theta)$ 生成一个回合。然后，使用该回合中的每个经验样本多次更新 $\theta$。
+
+\begin{algobox}{算法 9.1\quad 蒙特卡洛策略梯度（REINFORCE）}
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.25em,label=]
+\item \textbf{初始化：}初始参数 $\theta$；$\gamma\in(0,1)$；$\alpha>0$。
+\item \textbf{目标：}学习一个最优策略，以最大化 $J(\theta)$。
+\item 对每个回合，执行
+  \begin{enumerate}[leftmargin=1.8em,itemsep=0.25em,label=]
+  \item 按 $\pi(\theta)$ 生成一个回合 $\{s_0,a_0,r_1,\ldots,s_{T-1},a_{T-1},r_T\}$。
+  \item 对 $t=0,1,\ldots,T-1$：
+    \begin{enumerate}[leftmargin=1.8em,itemsep=0.25em,label=]
+    \item \textbf{值更新：}$q_t(s_t,a_t)=\sum_{k=t+1}^{T}\gamma^{k-t-1}r_k$
+    \item \textbf{策略更新：}$\theta\leftarrow\theta+\alpha\nabla_\theta\ln\pi(a_t|s_t,\theta)q_t(s_t,a_t)$
+    \end{enumerate}
+  \end{enumerate}
+\end{enumerate}
+\end{algobox}
+
+\section{小结}\label{sec:9.5}
+
+本章介绍了策略梯度方法，它是许多现代强化学习算法的基础。策略梯度方法是基于策略的。它在本书中向前迈进了一大步，因为前面各章的所有方法都是基于值的。策略梯度方法的基本思想很简单，即选择一个合适的标量指标，然后通过梯度上升算法优化它。
+
+策略梯度方法中最复杂的部分是指标梯度的推导。这是因为我们必须区分具有不同指标以及折扣/无折扣情形的各种场景。幸运的是，不同场景下梯度的表达式相似。因此，我们将这些表达式总结在定理~9.1 中，它是本章最重要的理论结果。对许多读者来说，了解这个定理就足够了。它的证明并不简单，并不要求所有读者都去研究。
+
+式~\eqref{eq:9.32} 中的策略梯度算法必须被正确理解，因为它是许多高级策略梯度算法的基础。在下一章中，该算法将被扩展为另一种重要的策略梯度方法，称为演员-评论家（actor-critic）。
+
+\section{问答}\label{sec:9.6}
+
+\begin{qa}
+\item \textbf{问：}策略梯度方法的基本思想是什么？
+
+\textbf{答：}基本思想很简单，即定义一个合适的标量指标，推导其梯度，然后使用梯度上升方法优化该指标。关于该方法最重要的理论结果是定理~9.1 中给出的策略梯度。
+
+\item \textbf{问：}策略梯度方法中最复杂的部分是什么？
+
+\textbf{答：}策略梯度方法的基本思想很简单。然而，梯度的推导过程相当复杂。这是因为我们必须区分众多不同的场景。每个场景中的数学推导过程都不简单。对许多读者来说，熟悉定理~9.1 的结果而不了解其证明就足够了。
+
+\item \textbf{问：}策略梯度方法中应该使用哪些指标？
+
+\textbf{答：}本章介绍了三个常用指标：$\bar v_\pi$、$\bar v_\pi^0$ 和 $\bar r_\pi$。由于它们都导致相似的策略梯度，因此都可以用于策略梯度方法。更重要的是，式~\eqref{eq:9.1} 和式~\eqref{eq:9.4} 中的表达式在文献中经常出现。
+
+\item \textbf{问：}为什么策略梯度中包含自然对数函数？
+
+\textbf{答：}引入自然对数函数是为了将梯度表示为一个期望值。这样，我们就可以用随机梯度来近似真实梯度。
+
+\item \textbf{问：}为什么在推导策略梯度时需要研究无折扣情形？
+
+\textbf{答：}平均奖励 $\bar r_\pi$ 的定义对折扣和无折扣情形都有效。虽然折扣情形下 $\bar r_\pi$ 的梯度是一个近似，但它在无折扣情形下的梯度更加优雅。
+
+\item \textbf{问：}式~\eqref{eq:9.32} 中的策略梯度算法在数学上做了什么？
+
+\textbf{答：}为了更好地理解该算法，建议读者考察其在式~\eqref{eq:9.33} 中的简洁表达式，它清楚地表明这是一个用于更新 $\pi(a_t|s_t,\theta_t)$ 值的梯度上升算法。也就是说，当有样本 $(s_t,a_t)$ 可用时，策略可以被更新，使得 $\pi(a_t|s_t,\theta_{t+1})\geq\pi(a_t|s_t,\theta_t)$ 或 $\pi(a_t|s_t,\theta_{t+1})<\pi(a_t|s_t,\theta_t)$，具体取决于系数。
+\end{qa}

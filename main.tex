@@ -1,0 +1,128 @@
+\documentclass[11pt,openany,fontset=none]{ctexbook}
+
+% ---------- 字体 ----------
+\setCJKmainfont[AutoFakeBold=2.5,AutoFakeSlant=0.15]{Noto Serif CJK SC}
+\setCJKsansfont[AutoFakeBold=2]{PingFang SC}
+\setCJKmonofont{PingFang SC}
+% 术语强调用楷体，不用斜体
+\setCJKfamilyfont{kai}[AutoFakeBold=2.5]{Kaiti SC}
+\newcommand{\term}[1]{{\CJKfamily{kai}#1}}
+% 标题用粗宋（真实粗体字面，不用伪粗）
+\setCJKfamilyfont{songb}[BoldFont=STSongti-SC-Bold]{STSongti-SC-Bold}
+\newcommand{\songb}{\CJKfamily{songb}}
+% ---------- 页面 ----------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.6cm,right=2.6cm]{geometry}
+\linespread{1.32}
+\setlength{\parskip}{0.2em}
+
+% ---------- 数学与图表 ----------
+\usepackage{amsmath,amsthm,mathtools,bm,amssymb}
+% 数学字体与英文原书一致：Computer Modern（不加载 newpxmath）
+\usepackage{newpxtext}
+\usepackage{graphicx}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage[font=small,labelsep=quad]{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black}
+
+% ---------- 标题格式 ----------
+\ctexset{
+  chapter/name={第,章},
+  chapter/number=\arabic{chapter},
+  chapter/format=\centering\Huge\bfseries\songb,
+  chapter/beforeskip=24pt,
+  chapter/afterskip=28pt,
+  section/format=\Large\bfseries\songb,
+  subsection/format=\large\bfseries\songb,
+}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.7}
+
+% ---------- 定理环境 ----------
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{example}{例}[chapter]
+\newtheorem{remark}{注}[chapter]
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{lemma}{引理}[chapter]
+\newtheorem{corollary}{推论}[chapter]
+\newtheorem{proposition}{命题}[chapter]
+\renewcommand{\proofname}{证明}
+
+% ---------- 常用记号 ----------
+\newcommand{\states}{\mathcal{S}}
+\newcommand{\actions}{\mathcal{A}}
+\newcommand{\rewards}{\mathcal{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\rb}{r_{\mathrm{boundary}}}
+\newcommand{\rf}{r_{\mathrm{forbidden}}}
+\newcommand{\rt}{r_{\mathrm{target}}}
+\newcommand{\ro}{r_{\mathrm{other}}}
+\newcommand{\ret}{\mathrm{return}}
+\newcommand{\discount}{\gamma}
+
+% ---------- 版式盒子 ----------
+\newtcolorbox{advbox}{
+  colback=black!5, colframe=black!5, boxrule=0pt, arc=1.5pt,
+  left=8pt, right=8pt, top=7pt, bottom=7pt, breakable,
+  before skip=8pt, after skip=8pt
+}
+\newtcolorbox{algobox}[1]{
+  colback=white, colframe=black!55, boxrule=0.5pt, arc=1.5pt,
+  left=8pt, right=8pt, top=7pt, bottom=7pt, breakable,
+  title={\bfseries\songb #1}, fonttitle=\normalsize
+}
+\newenvironment{qa}{\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.9em]}{\end{itemize}}
+\newcommand{\ask}[1]{\item[\textbf{问：}]#1\par\textbf{答：}}
+
+\begin{document}
+
+% 按原书编号顺序预先登记全部文献，使引用编号与原书一致
+\nocite{ref1,ref2,ref3,ref4,ref5,ref6,ref7,ref8,ref9,ref10,ref11,ref12,ref13,ref14,ref15,ref16,ref17,ref18,ref19,ref20,ref21,ref22,ref23,ref24,ref25,ref26,ref27,ref28,ref29,ref30,ref31,ref32,ref33,ref34,ref35,ref36,ref37,ref38,ref39,ref40,ref41,ref42,ref43,ref44,ref45,ref46,ref47,ref48,ref49,ref50,ref51,ref52,ref53,ref54,ref55,ref56,ref57,ref58,ref59,ref60,ref61,ref62,ref63,ref64,ref65,ref66,ref67,ref68,ref69,ref70,ref71,ref72,ref73,ref74,ref75,ref76,ref77,ref78,ref79,ref80,ref81,ref82,ref83,ref84,ref85,ref86,ref87,ref88,ref89,ref90,ref91,ref92,ref93,ref94,ref95,ref96,ref97,ref98,ref99,ref100,ref101,ref102,ref103,ref104,ref105,ref106,ref107,ref108}
+
+\frontmatter
+\input{front/title}
+\input{front/preface}
+\input{front/overview}
+\tableofcontents
+
+\mainmatter
+\setcounter{page}{1}
+\input{chapters/ch01}
+\input{chapters/ch02}
+\input{chapters/ch03}
+\input{chapters/ch04}
+\input{chapters/ch05}
+\input{chapters/ch06}
+\input{chapters/ch07}
+\input{chapters/ch08}
+\input{chapters/ch09}
+\input{chapters/ch10}
+
+\appendix
+\input{chapters/appA}
+\input{chapters/appB}
+\input{chapters/appC}
+\input{chapters/appD}
+
+\backmatter
+\input{front/symbols}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

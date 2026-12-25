@@ -1,0 +1,274 @@
+\chapter{序列的收敛性}\label{app:C}
+
+下面介绍一些关于确定性序列与随机序列收敛性的结论。这些结论对于分析强化学习算法（例如第 6 章和第 7 章中的算法）的收敛性很有用。
+
+我们先考虑确定性序列，然后考虑随机序列。
+
+\section{确定性序列的收敛性}\label{sec:C.1}
+
+\subsection*{单调序列的收敛性}
+
+考虑序列 $\{x_k\}\coloneqq\{x_1,x_2,\ldots,x_k,\ldots\}$，其中 $x_k\in\mathbb{R}$。假设该序列是确定性的，即 $x_k$ 不是随机变量。
+
+一个最著名的收敛结论是：有下界的非增序列收敛。下面给出该结论的正式表述。
+
+\begin{theorem}[单调序列的收敛性]\label{thm:C.1}
+若序列 $\{x_k\}$ 非增且有下界：
+\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.25em]
+\item 非增：对所有 $k$，$x_{k+1}\le x_k$；
+\item 下界：对所有 $k$，$x_k\ge\alpha$；
+\end{itemize}
+则当 $k\to\infty$ 时，$x_k$ 收敛到一个极限，该极限为 $\{x_k\}$ 的下确界。
+\end{theorem}
+
+类似地，若 $\{x_k\}$ 非降且有上界，则该序列收敛。
+
+\subsection*{非单调序列的收敛性}
+
+接下来分析非单调序列的收敛性。
+
+\begin{advbox}
+为分析非单调序列的收敛性，我们引入如下有用的算子~\cite{ref103}。对任意 $z\in\mathbb{R}$，定义
+\[
+z^{+}\coloneqq
+\begin{cases}
+z, & \text{若 } z\ge 0,\\
+0, & \text{若 } z<0,
+\end{cases}
+\qquad
+z^{-}\coloneqq
+\begin{cases}
+z, & \text{若 } z\le 0,\\
+0, & \text{若 } z>0.
+\end{cases}
+\]
+显然，对任意 $z$，都有 $z^{+}\ge0$ 且 $z^{-}\le0$。此外，对所有 $z\in\mathbb{R}$，有
+\[
+z=z^{+}+z^{-}.
+\]
+\end{advbox}
+
+为分析 $\{x_k\}$ 的收敛性，我们将 $x_k$ 改写为
+\begin{equation}
+\begin{aligned}
+x_k &= x_k-x_{k-1}+x_{k-1}-x_{k-2}+\cdots-x_2+x_2-x_1+x_1\\
+&= \sum_{i=1}^{k-1}(x_{i+1}-x_i)+x_1\\
+&\coloneqq S_k+x_1,
+\end{aligned}
+\tag{C.1}\label{eq:C.1}
+\end{equation}
+其中 $S_k\coloneqq\sum_{i=1}^{k-1}(x_{i+1}-x_i)$。注意，$S_k$ 可以分解为
+\[
+S_k=\sum_{i=1}^{k-1}(x_{i+1}-x_i)=S_k^{+}+S_k^{-},
+\]
+其中
+\[
+S_k^{+}=\sum_{i=1}^{k-1}(x_{i+1}-x_i)^{+}\ge0,
+\qquad
+S_k^{-}=\sum_{i=1}^{k-1}(x_{i+1}-x_i)^{-}\le0.
+\]
+下面给出 $S_k^{+}$ 与 $S_k^{-}$ 的一些有用性质。
+\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.5em]
+\item $\{S_k^{+}\ge0\}$ 是非降序列，因为对所有 $k$ 都有 $S_{k+1}^{+}\ge S_k^{+}$。
+\item $\{S_k^{-}\le0\}$ 是非增序列，因为对所有 $k$ 都有 $S_{k+1}^{-}\le S_k^{-}$。
+\item 若 $S_k^{+}$ 有上界，则 $S_k^{-}$ 有下界。这是因为由 $S_k^{-}+S_k^{+}+x_1=x_k\ge0$ 可得 $S_k^{-}\ge-S_k^{+}-x_1$。
+\end{itemize}
+
+有了上述准备，我们可以证明如下结论。
+
+\begin{theorem}[非单调序列的收敛性]\label{thm:C.2}
+对任意非负序列 $\{x_k\ge0\}$，若
+\begin{equation}
+\sum_{k=1}^{\infty}(x_{k+1}-x_k)^{+}<\infty,
+\tag{C.2}\label{eq:C.2}
+\end{equation}
+则当 $k\to\infty$ 时 $\{x_k\}$ 收敛。
+\end{theorem}
+
+\begin{advbox}
+\begin{proof}
+首先，条件 $\sum_{k=1}^{\infty}(x_{k+1}-x_k)^{+}<\infty$ 表明，对所有 $k$，$S_k^{+}=\sum_{i=1}^{k-1}(x_{i+1}-x_i)^{+}$ 有上界。由于 $\{S_k^{+}\}$ 非降，由定理~\ref{thm:C.1} 立即得到 $\{S_k^{+}\}$ 的收敛性。假设 $S_k^{+}$ 收敛到 $S_*^{+}$。
+
+其次，$S_k^{+}$ 的有界性蕴含 $S_k^{-}$ 有下界，因为 $S_k^{-}\ge-S_k^{+}-x_1$。由于 $\{S_k^{-}\}$ 非增，由定理~\ref{thm:C.1} 立即得到 $\{S_k^{-}\}$ 的收敛性。假设 $S_k^{-}$ 收敛到 $S_*^{-}$。
+
+最后，如式~\eqref{eq:C.1} 所示，$x_k=S_k^{+}+S_k^{-}+x_1$，因此 $S_k^{+}$ 与 $S_k^{-}$ 的收敛性蕴含 $\{x_k\}$ 收敛到 $S_*^{+}+S_*^{-}+x_1$。
+\end{proof}
+\end{advbox}
+
+定理 C.2 比定理 C.1 更一般，因为它允许 $x_k$ 增大，只要这种增大像式~\eqref{eq:C.2} 那样受到抑制。在单调情形下，定理 C.2 仍然适用。特别地，若 $x_{k+1}\le x_k$，则 $\sum_{k=1}^{\infty}(x_{k+1}-x_k)^{+}=0$。此时式~\eqref{eq:C.2} 仍然成立，收敛性随之成立。
+
+接下来考虑一个特殊但重要的情形。假设 $\{x_k\ge0\}$ 是一个非负序列，且满足
+\[
+x_{k+1}\le x_k+\eta_k.
+\]
+当 $\eta_k=0$ 时，有 $x_{k+1}\le x_k$，这意味着序列是单调的。当 $\eta_k\ge0$ 时，序列不是单调的，因为 $x_{k+1}$ 可能大于 $x_k$。尽管如此，在一些温和条件下，我们仍能保证序列收敛。下面的结果是定理 C.2 的直接推论。
+
+\begin{corollary}\label{cor:C.1}
+对任意非负序列 $\{x_k\ge0\}$，若
+\[
+x_{k+1}\le x_k+\eta_k
+\]
+且 $\{\eta_k\ge0\}$ 满足
+\[
+\sum_{k=1}^{\infty}\eta_k<\infty,
+\]
+则 $\{x_k\ge0\}$ 收敛。
+\end{corollary}
+
+\begin{advbox}
+\begin{proof}
+由于 $x_{k+1}\le x_k+\eta_k$，对所有 $k$ 都有 $(x_{k+1}-x_k)^{+}\le\eta_k$。于是，
+\[
+\sum_{k=1}^{\infty}(x_{k+1}-x_k)^{+}\le\sum_{k=1}^{\infty}\eta_k<\infty.
+\]
+因此，式~\eqref{eq:C.2} 成立，由定理~\ref{thm:C.2} 即得收敛性。
+\end{proof}
+\end{advbox}
+
+\section{随机序列的收敛性}\label{sec:C.2}
+
+现在考虑随机序列。附录 B 已经给出了随机序列的各种定义，但尚未讨论如何判定给定随机序列的收敛性。下面介绍一类重要的随机序列，称为鞅（martingale）。如果一个序列可以归类为鞅（或其变体），那么该序列的收敛性便立即成立。
+
+\subsection*{鞅序列的收敛性}
+
+\begin{itemize}[label=$\diamond$,leftmargin=1.7em,itemsep=0.8em]
+\item \textbf{定义：}若随机序列 $\{X_k\}_{k=1}^{\infty}$ 满足 $\E[|X_k|]<\infty$，且对所有 $k$ 几乎必然（almost surely）有
+\begin{equation}
+\E[X_{k+1}\mid X_1,\ldots,X_k]=X_k,
+\tag{C.3}\label{eq:C.3}
+\end{equation}
+则称其为\term{鞅}。
+
+这里，$\E[X_{k+1}\mid X_1,\ldots,X_k]$ 是随机变量，而不是确定性数值。第二个条件中出现“几乎必然”一词，是由于此类期望的定义方式。此外，$\E[X_{k+1}\mid X_1,\ldots,X_k]$ 常简写为 $\E[X_{k+1}\mid\mathcal{H}_k]$，其中 $\mathcal{H}_k=\{X_1,\ldots,X_k\}$ 表示序列的“历史”。$\mathcal{H}_k$ 有一个专门的名称，称为\term{滤波}（filtration）。更多信息可参见文献~\cite{ref96} 第 14 章和文献~\cite{ref104}。
+
+\item \textbf{例：}能够展示鞅的一个例子是\term{随机游走}（random walk），它是一个描述随机运动质点位置的随机过程。具体而言，令 $X_k$ 表示质点在时间步 $k$ 的位置。从 $X_k$ 出发，若单步位移的均值为零，则下一位置 $X_{k+1}$ 的期望等于 $X_k$。此时有 $\E[X_{k+1}\mid X_1,\ldots,X_k]=X_k$，因此 $\{X_k\}$ 是鞅。
+\end{itemize}
+
+鞅的一个基本性质是：对所有 $k$ 都有
+\[
+\E[X_{k+1}]=\E[X_k],
+\]
+从而
+\[
+\E[X_k]=\E[X_{k-1}]=\cdots=\E[X_2]=\E[X_1].
+\]
+
+该结果可以通过对式~\eqref{eq:C.3} 两边取期望得到，依据是引理 B.2 中的性质 (b)。
+
+鞅的期望是常数；下面将鞅推广到下鞅（submartingale）和上鞅（supermartingale），它们的期望单调变化。
+
+\begin{itemize}[label=$\diamond$,leftmargin=1.7em,itemsep=0.8em]
+\item \textbf{定义：}若随机序列 $\{X_k\}$ 满足 $\E[|X_k|]<\infty$，且对所有 $k$ 有
+\begin{equation}
+\E[X_{k+1}\mid X_1,\ldots,X_k]\ge X_k,
+\tag{C.4}\label{eq:C.4}
+\end{equation}
+则称其为\term{下鞅}。
+
+对式~\eqref{eq:C.4} 两边取期望，得到 $\E[X_{k+1}]\ge\E[X_k]$。特别地，由于引理 B.2 中的性质 (b)，左端为 $\E[\E[X_{k+1}\mid X_1,\ldots,X_k]]=\E[X_{k+1}]$。由归纳法可得
+\[
+\E[X_k]\ge\E[X_{k-1}]\ge\cdots\ge\E[X_2]\ge\E[X_1].
+\]
+因此，下鞅的期望是非降的。
+
+值得一提的是，对于两个随机变量 $X$ 和 $Y$，$X\le Y$ 是指对所有 $\omega\in\Omega$ 都有 $X(\omega)\le Y(\omega)$，而不是指 $X$ 的最大值小于 $Y$ 的最小值。
+
+\item \textbf{定义：}若随机序列 $\{X_k\}$ 满足 $\E[|X_k|]<\infty$，且对所有 $k$ 有
+\begin{equation}
+\E[X_{k+1}\mid X_1,\ldots,X_k]\le X_k,
+\tag{C.5}\label{eq:C.5}
+\end{equation}
+则称其为\term{上鞅}。
+
+对式~\eqref{eq:C.5} 两边取期望，得到 $\E[X_{k+1}]\le\E[X_k]$。由归纳法可得
+\[
+\E[X_k]\le\E[X_{k-1}]\le\cdots\le\E[X_2]\le\E[X_1].
+\]
+因此，上鞅的期望是非增的。
+\end{itemize}
+
+“下鞅”和“上鞅”这两个名称是标准用法，但初学者可能不容易区分它们。可以借助一些技巧来区分。例如，“supermartingale”（上鞅）中含有字母“p”，它朝下指，因此其期望下降；而“submartingale”（下鞅）中含有字母“b”，它朝上指，因此其期望上升~\cite{ref104}。
+
+上鞅或下鞅可与确定性单调序列相类比。单调序列的收敛结果已在定理 C.1 中给出；下面为鞅提供类似的收敛结果。
+
+\begin{theorem}[鞅收敛定理]\label{thm:C.3}
+若 $\{X_k\}$ 是下鞅（或上鞅），则存在有限随机变量 $X$，使得 $X_k\to X$ 几乎必然成立。
+\end{theorem}
+
+证明从略。关于鞅的全面介绍可参见文献~\cite{ref96} 第 14 章和文献~\cite{ref104}。
+
+\subsection*{拟鞅序列的收敛性}
+
+下面介绍拟鞅（quasimartingale），它可以看作鞅的推广，因为其期望不是单调的。拟鞅可与确定性非单调序列相类比。拟鞅的严格定义与收敛结果并不平凡。我们只列出一些有用的结果。
+
+\begin{advbox}
+事件 $A_k$ 定义为 $A_k\coloneqq\{\omega\in\Omega:\E[X_{k+1}-X_k\mid\mathcal{H}_k]\ge0\}$，其中 $\mathcal{H}_k=\{X_1,\ldots,X_k\}$。直观上，$A_k$ 表示 $X_{k+1}$ 在期望意义下大于 $X_k$。令 $\mathbf{1}_{A_k}$ 为指示函数（indicator function）：
+\[
+\mathbf{1}_{A_k}=
+\begin{cases}
+1, & \E[X_{k+1}-X_k\mid\mathcal{H}_k]\ge0,\\
+0, & \E[X_{k+1}-X_k\mid\mathcal{H}_k]<0.
+\end{cases}
+\]
+指示函数具有如下性质：对任意事件 $A$，
+\[
+1=\mathbf{1}_{A}+\mathbf{1}_{A^{c}},
+\]
+其中 $A^{c}$ 表示 $A$ 的补事件。因此，对任意随机变量都有
+\[
+X=\mathbf{1}_{A}X+\mathbf{1}_{A^{c}}X.
+\]
+\end{advbox}
+
+尽管拟鞅的期望不是单调的，但在一些温和条件下，其收敛性仍能得到保证，如下所示。
+
+\begin{theorem}[拟鞅收敛定理]\label{thm:C.4}
+对于非负随机序列 $\{X_k\ge0\}$，若
+\[
+\sum_{k=1}^{\infty}\E[(X_{k+1}-X_k)\mathbf{1}_{A_k}]<\infty,
+\]
+则
+\[
+\sum_{k=1}^{\infty}\E[(X_{k+1}-X_k)\mathbf{1}_{A_k^{c}}]>-\infty,
+\]
+并且存在有限随机变量 $X$，使得当 $k\to\infty$ 时 $X_k\to X$ 几乎必然成立。
+\end{theorem}
+
+定理 C.4 可以看作定理 C.2 的类比，后者针对非单调确定性序列。该定理的证明可参见文献~\cite{ref105} 命题 9.5。注意，这里的 $X_k$ 要求非负。因此，$\sum_{k=1}^{\infty}\E[(X_{k+1}-X_k)\mathbf{1}_{A_k}]$ 的有界性蕴含 $\sum_{k=1}^{\infty}\E[(X_{k+1}-X_k)\mathbf{1}_{A_k^{c}}]$ 的有界性。
+
+\subsection*{总结与比较}
+
+最后，我们对确定性序列和随机序列的结果进行总结与比较。
+
+\begin{itemize}[label=$\diamond$,leftmargin=1.6em,itemsep=0.6em]
+\item \textbf{确定性序列：}
+\begin{itemize}[label=--,leftmargin=1.4em,itemsep=0.4em]
+\item 单调序列：如定理~\ref{thm:C.1} 所示，若一个序列单调且有界，则它收敛。
+\item 非单调序列：如定理~\ref{thm:C.2} 所示，给定一个非负序列，即使它非单调，只要其变差以 $\sum_{k=1}^{\infty}(x_{k+1}-x_k)^{+}<\infty$ 的方式受到抑制，它仍然可以收敛。
+\end{itemize}
+\item \textbf{随机序列：}
+\begin{itemize}[label=--,leftmargin=1.4em,itemsep=0.4em]
+\item 上鞅/下鞅序列：如定理~\ref{thm:C.3} 所示，上鞅或下鞅的期望是单调的。若一个序列是上鞅或下鞅，则该序列几乎必然收敛。
+\item 拟鞅序列：如定理~\ref{thm:C.4} 所示，即使一个序列的期望非单调，只要其变差以 $\sum_{k=1}^{\infty}\E[(X_{k+1}-X_k)\mathbf{1}_{\E[X_{k+1}-X_k\mid\mathcal{H}_k]>0}]<\infty$ 的方式受到抑制，它仍然可以收敛。
+\end{itemize}
+\end{itemize}
+
+上述性质总结在表~\ref{tab:C.1} 中。
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ll}
+\toprule
+\textbf{鞅的变体} & \textbf{$\E[X_k]$ 的单调性} \\
+\midrule
+鞅 & 常数：$\E[X_{k+1}]=\E[X_k]$ \\
+下鞅 & 递增：$\E[X_{k+1}]\ge\E[X_k]$ \\
+上鞅 & 递减：$\E[X_{k+1}]\le\E[X_k]$ \\
+拟鞅 & 非单调 \\
+\bottomrule
+\end{tabular}
+\captionsetup{labelsep=none}
+\caption{：不同鞅变体的单调性总结。}
+\label{tab:C.1}
+\end{table}

@@ -1,0 +1,749 @@
+\chapter{值迭代与策略迭代}
+
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figs/fig_4_1.pdf}
+  \caption{本书所处位置。}
+  \label{fig:4.1}
+\end{figure}
+
+有了前几章的准备，我们现在可以给出第一批能够寻找最优策略的算法。本章介绍三个彼此密切相关的算法。第一个是值迭代算法，它正是上一章所讨论的、由压缩映射定理为求解贝尔曼最优方程而给出的算法；本章将更多地关注该算法的实现细节。第二个是策略迭代算法，其思想在强化学习算法中被广泛使用。第三个是截断策略迭代算法，它是一个统一算法，将值迭代算法和策略迭代算法作为特例包含在内。
+
+本章介绍的算法称为\term{动态规划}（dynamic programming）算法 [10, 11]，它们需要系统模型。这些算法是后续章节所介绍的无模型强化学习算法的重要基础。例如，第 5 章介绍的蒙特卡洛算法，可以通过扩展本章介绍的策略迭代算法直接得到。
+
+\section{值迭代}\label{sec:4.1}
+
+本节介绍值迭代（value iteration）算法。它正是上一章（定理 3.3）所介绍的、由压缩映射定理为求解贝尔曼最优方程而给出的算法。具体来说，该算法为
+\[
+v_{k+1}=\max_{\pi\in\Pi}\left(r_\pi+\gamma P_\pi v_k\right),\qquad k=0,1,2,\ldots
+\]
+定理 3.3 保证：当 $k\to\infty$ 时，$v_k$ 与 $\pi_k$ 分别收敛到最优状态值与一个最优策略。
+
+该算法是迭代式的，每次迭代包含两个步骤。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 每次迭代的第一步是\term{策略更新}（policy update）步骤。从数学上看，它旨在寻找一个能够求解如下优化问题的策略：
+\[
+\pi_{k+1}=\argmax_{\pi}\left(r_\pi+\gamma P_\pi v_k\right),
+\]
+其中 $v_k$ 由上一步迭代得到。
+\item 第二步称为\term{值更新}（value update）步骤。从数学上看，它通过
+\begin{equation}
+v_{k+1}=r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_k, \tag{4.1}\label{eq:4.1}
+\end{equation}
+计算新的值 $v_{k+1}$，其中 $v_{k+1}$ 将用于下一次迭代。
+\end{itemize}
+
+上面介绍的值迭代算法采用矩阵—向量形式。要实现该算法，我们需要进一步考察其逐元素形式。矩阵—向量形式有助于理解算法的核心思想，而逐元素形式对于解释实现细节是必要的。
+
+\subsection{逐元素形式与实现}\label{sec:4.1.1}
+
+考虑时间步 $k$ 和状态 $s$。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 首先，策略更新步骤 $\pi_{k+1}=\argmax_{\pi}(r_\pi+\gamma P_\pi v_k)$ 的逐元素形式为
+\begin{equation*}
+\pi_{k+1}(s)=\argmax_{\pi}\sum_a\pi(a|s)
+\underbrace{\left(\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_k(s')\right)}_{q_k(s,a)},
+\qquad s\in\states.
+\end{equation*}
+我们在第 3.3.1 节中已经说明，能够求解上述优化问题的最优策略为
+\begin{equation}
+\pi_{k+1}(a|s)=
+\begin{cases}
+1, & a=a_k^*(s),\\
+0, & a\neq a_k^*(s),
+\end{cases}
+\tag{4.2}\label{eq:4.2}
+\end{equation}
+其中 $a_k^*(s)=\argmax_a q_k(s,a)$。若 $a_k^*(s)=\argmax_a q_k(s,a)$ 有多个解，我们可以任选其中一个，这不会影响算法的收敛性。由于新策略 $\pi_{k+1}$ 选择使 $q_k(s,a)$ 最大的动作，因此这种策略称为贪婪（greedy）策略。
+
+\item 其次，值更新步骤 $v_{k+1}=r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_k$ 的逐元素形式为
+\begin{equation*}
+v_{k+1}(s)=\sum_a\pi_{k+1}(a|s)
+\underbrace{\left(\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_k(s')\right)}_{q_k(s,a)},
+\qquad s\in\states.
+\end{equation*}
+将式~\eqref{eq:4.2} 代入上式可得
+\[
+v_{k+1}(s)=\max_a q_k(s,a).
+\]
+\end{itemize}
+
+总之，上述步骤可以图示为
+\[
+v_k(s)\to q_k(s,a)\to\text{新的贪婪策略 }\pi_{k+1}(s)\to\text{新的值 }v_{k+1}(s)=\max_a q_k(s,a).
+\]
+实现细节总结在算法 4.1 中。
+
+有一个可能令人困惑的问题：式~\eqref{eq:4.1} 中的 $v_k$ 是状态值吗？答案是否定的。尽管 $v_k$ 最终会收敛到最优状态值，但不能保证它满足任何策略的贝尔曼方程。例如，它一般既不满足 $v_k=r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_k$，也不满足 $v_k=r_{\pi_k}+\gamma P_{\pi_k}v_k$。它只是算法产生的中间值。此外，由于 $v_k$ 不是状态值，$q_k$ 也不是动作值。
+
+\begin{algobox}{算法 4.1\quad 值迭代算法}
+\textbf{初始化：}已知所有 $(s,a)$ 的概率模型 $p(r|s,a)$ 与 $p(s'|s,a)$，初始猜测 $v_0$。\par
+\textbf{目标：}搜索求解贝尔曼最优方程的最优状态值与一个最优策略。\par
+\textbf{当} $v_k$ 尚未收敛（即 $\|v_k-v_{k-1}\|$ 大于预先给定的一个小阈值）时，对第 $k$ 次迭代，执行
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 对每个状态 $s\in\states$，执行
+  \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+  \item 对每个动作 $a\in\actions(s)$，执行
+    \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+    \item q 值：$q_k(s,a)=\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_k(s')$
+    \item 最大动作值：$a_k^*(s)=\argmax_a q_k(s,a)$
+    \item \term{策略更新：}若 $a=a_k^*$，则 $\pi_{k+1}(a|s)=1$；否则 $\pi_{k+1}(a|s)=0$
+    \item \term{值更新：}$v_{k+1}(s)=\max_a q_k(s,a)$
+    \end{enumerate}
+  \end{enumerate}
+\end{enumerate}
+\end{algobox}
+
+\subsection{示例}\label{sec:4.1.2}
+
+下面给出一个例子，以说明值迭代算法逐步实现的过程。该例子是一个带有禁区的 $2\times2$ 网格（图~\ref{fig:4.2}）。目标区域为 $s_4$。奖励设置为 $\rb=\rf=-1$，$\rt=1$。折扣率为 $\gamma=0.9$。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{c|ccccc}
+\toprule
+q-table & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ \\
+\midrule
+$s_1$ & $-1+\gamma v(s_1)$ & $-1+\gamma v(s_2)$ & $0+\gamma v(s_3)$ & $-1+\gamma v(s_1)$ & $0+\gamma v(s_1)$ \\
+$s_2$ & $-1+\gamma v(s_2)$ & $-1+\gamma v(s_2)$ & $1+\gamma v(s_4)$ & $0+\gamma v(s_1)$ & $-1+\gamma v(s_2)$ \\
+$s_3$ & $0+\gamma v(s_1)$ & $1+\gamma v(s_4)$ & $-1+\gamma v(s_3)$ & $-1+\gamma v(s_3)$ & $0+\gamma v(s_3)$ \\
+$s_4$ & $-1+\gamma v(s_2)$ & $-1+\gamma v(s_4)$ & $-1+\gamma v(s_4)$ & $0+\gamma v(s_3)$ & $1+\gamma v(s_4)$ \\
+\bottomrule
+\end{tabular}
+\caption{图~\ref{fig:4.2} 所示示例中 $q(s,a)$ 的表达式。}
+\label{tab:4.1}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/fig_4_2.pdf}
+  \caption{一个演示值迭代算法实现的示例。}
+  \label{fig:4.2}
+\end{figure}
+
+每个状态—动作对的 q 值表达式如表~\ref{tab:4.1} 所示。
+
+\begin{itemize}[leftmargin=1.6em]
+\item $k=0$：
+
+不失一般性，取初始值 $v_0(s_1)=v_0(s_2)=v_0(s_3)=v_0(s_4)=0$。
+
+\term{q 值计算：}将 $v_0(s_i)$ 代入表~\ref{tab:4.1}，得到表~\ref{tab:4.2} 所示的 q 值。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{c|ccccc}
+\toprule
+q-table & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ \\
+\midrule
+$s_1$ & $-1$ & $-1$ & $0$ & $-1$ & $0$ \\
+$s_2$ & $-1$ & $-1$ & $1$ & $0$ & $-1$ \\
+$s_3$ & $0$ & $1$ & $-1$ & $-1$ & $0$ \\
+$s_4$ & $-1$ & $-1$ & $-1$ & $0$ & $1$ \\
+\bottomrule
+\end{tabular}
+\caption{$k=0$ 时 $q(s,a)$ 的取值。}
+\label{tab:4.2}
+\end{table}
+
+\term{策略更新：}通过为每个状态选择 q 值最大的动作，得到 $\pi_1$：
+\[
+\pi_1(a_5|s_1)=1,\qquad \pi_1(a_3|s_2)=1,\qquad \pi_1(a_2|s_3)=1,\qquad \pi_1(a_5|s_4)=1.
+\]
+该策略如图~\ref{fig:4.2} 的中间子图所示。显然，该策略不是最优的，因为它在 $s_1$ 处选择原地不动。值得注意的是，$(s_1,a_5)$ 与 $(s_1,a_3)$ 的 q 值实际上相同，我们可以随机选择其中任意一个动作。
+
+\term{值更新：}通过将每个状态的 v 值更新为最大的 q 值，得到 $v_1$：
+\[
+v_1(s_1)=0,\qquad v_1(s_2)=1,\qquad v_1(s_3)=1,\qquad v_1(s_4)=1.
+\]
+
+\item $k=1$：
+
+\term{q 值计算：}将 $v_1(s_i)$ 代入表~\ref{tab:4.1}，得到表~\ref{tab:4.3} 所示的 q 值。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{c|ccccc}
+\toprule
+q-table & $a_1$ & $a_2$ & $a_3$ & $a_4$ & $a_5$ \\
+\midrule
+$s_1$ & $-1+\gamma 0$ & $-1+\gamma 1$ & $0+\gamma 1$ & $-1+\gamma 0$ & $0+\gamma 0$ \\
+$s_2$ & $-1+\gamma 1$ & $-1+\gamma 1$ & $1+\gamma 1$ & $0+\gamma 0$ & $-1+\gamma 1$ \\
+$s_3$ & $0+\gamma 0$ & $1+\gamma 1$ & $-1+\gamma 1$ & $-1+\gamma 1$ & $0+\gamma 1$ \\
+$s_4$ & $-1+\gamma 1$ & $-1+\gamma 1$ & $-1+\gamma 1$ & $0+\gamma 1$ & $1+\gamma 1$ \\
+\bottomrule
+\end{tabular}
+\caption{$k=1$ 时 $q(s,a)$ 的取值。}
+\label{tab:4.3}
+\end{table}
+
+\term{策略更新：}通过选择最大的 q 值，得到 $\pi_2$：
+\[
+\pi_2(a_3|s_1)=1,\qquad \pi_2(a_3|s_2)=1,\qquad \pi_2(a_2|s_3)=1,\qquad \pi_2(a_5|s_4)=1.
+\]
+该策略如图~\ref{fig:4.2} 的右侧子图所示。
+
+\term{值更新：}通过将每个状态的 v 值更新为最大的 q 值，得到 $v_2$：
+\[
+v_2(s_1)=\gamma 1,\qquad v_2(s_2)=1+\gamma 1,\qquad v_2(s_3)=1+\gamma 1,\qquad v_2(s_4)=1+\gamma 1.
+\]
+
+\item $k=2,3,4,\ldots$
+
+值得注意的是，如图~\ref{fig:4.2} 所示，策略 $\pi_2$ 已经是最优的。因此，在这个简单的例子中，我们只需运行两次迭代就能获得一个最优策略。对于更复杂的例子，我们需要运行更多次迭代，直到 $v_k$ 的值收敛（例如，直到 $\|v_{k+1}-v_k\|$ 小于预先指定的阈值）。
+\end{itemize}
+
+\section{策略迭代}\label{sec:4.2}
+
+本节介绍另一个重要算法：策略迭代（policy iteration）。与值迭代不同，策略迭代并不直接求解贝尔曼最优方程。然而，正如后文所示，它与值迭代有着密切的关系。此外，策略迭代的思想非常重要，因为它在强化学习算法中被广泛采用。
+
+\subsection{算法分析}\label{sec:4.2.1}
+
+策略迭代是一种迭代算法，每次迭代包含两个步骤。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一步是\term{策略评估}（policy evaluation）步骤。顾名思义，该步骤通过计算给定策略对应的状态值来评估该策略，即求解如下贝尔曼方程：
+\begin{equation}
+v_{\pi_k}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}, \tag{4.3}\label{eq:4.3}
+\end{equation}
+其中 $\pi_k$ 是上一次迭代得到的策略，$v_{\pi_k}$ 是待计算的状态值。$r_{\pi_k}$ 与 $P_{\pi_k}$ 的取值可由系统模型得到。
+\item 第二步是\term{策略改进}（policy improvement）步骤。顾名思义，该步骤用于改进策略。具体来说，一旦在第一步中计算出 $v_{\pi_k}$，就可以通过
+\[
+\pi_{k+1}=\argmax_{\pi}\left(r_\pi+\gamma P_\pi v_{\pi_k}\right)
+\]
+得到新策略 $\pi_{k+1}$。
+\end{itemize}
+
+上述算法描述自然引出三个问题。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 在策略评估步骤中，如何求解状态值 $v_{\pi_k}$？
+\item 在策略改进步骤中，为什么新策略 $\pi_{k+1}$ 比 $\pi_k$ 更好？
+\item 为什么该算法最终能够收敛到最优策略？
+\end{itemize}
+
+下面我们逐一回答这些问题。
+
+\textbf{在策略评估步骤中，如何计算 $v_{\pi_k}$？}\par\medskip
+
+第 2 章介绍了两种求解式~\eqref{eq:4.3} 中贝尔曼方程的方法。下面我们简要回顾这两种方法。第一种方法是闭式解（closed-form solution）：
+\[
+v_{\pi_k}=(I-\gamma P_{\pi_k})^{-1}r_{\pi_k}.
+\]
+这种闭式解对于理论分析是有用的，但实现起来效率不高，因为它需要借助其他数值算法来计算矩阵逆。第二种方法是一种易于实现的迭代算法：
+\begin{equation}
+v_{\pi_k}^{(j+1)}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}^{(j)},\qquad j=0,1,2,\ldots
+\tag{4.4}\label{eq:4.4}
+\end{equation}
+其中 $v_{\pi_k}^{(j)}$ 表示 $v_{\pi_k}$ 的第 $j$ 次估计。从任意初始猜测 $v_{\pi_k}^{(0)}$ 出发，可以保证当 $j\to\infty$ 时 $v_{\pi_k}^{(j)}\to v_{\pi_k}$。细节见第 2.7 节。
+
+有趣的是，策略迭代是一个迭代算法，而其策略评估步骤中又嵌入了另一个迭代算法~\eqref{eq:4.4}。理论上，这个嵌入的迭代算法需要无穷多步（即 $j\to\infty$）才能收敛到真实的状态值 $v_{\pi_k}$。然而，这是不可能实现的。在实践中，当满足某个准则时迭代过程就会终止。例如，终止准则可以是 $\|v_{\pi_k}^{(j+1)}-v_{\pi_k}^{(j)}\|$ 小于预先指定的阈值，或者 $j$ 超过预先指定的值。如果我们不运行无穷多次迭代，就只能得到 $v_{\pi_k}$ 的一个不精确值，而该值将用于后续的策略改进步骤。这会引起问题吗？答案是不会。其原因将在后面第~\ref{sec:4.3}~节介绍截断策略迭代算法时变得清楚。
+
+\textbf{在策略改进步骤中，为什么 $\pi_{k+1}$ 比 $\pi_k$ 更好？}\par\medskip
+
+如下所示，策略改进步骤能够改进给定的策略。
+
+\begin{lemma}[策略改进]
+若 $\pi_{k+1}=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_k})$，则 $v_{\pi_{k+1}}\geq v_{\pi_k}$。
+\end{lemma}
+
+这里，$v_{\pi_{k+1}}\geq v_{\pi_k}$ 意味着对所有 $s$ 都有 $v_{\pi_{k+1}}(s)\geq v_{\pi_k}(s)$。该引理的证明见框 4.1。
+
+\begin{advbox}
+\textbf{框 4.1：引理 4.1 的证明}\par\medskip
+
+由于 $v_{\pi_{k+1}}$ 和 $v_{\pi_k}$ 都是状态值，它们满足贝尔曼方程：
+\[
+v_{\pi_{k+1}}=r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_{k+1}},
+\]
+\[
+v_{\pi_k}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}.
+\]
+由于 $\pi_{k+1}=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_k})$，我们知道
+\[
+r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_k}\geq r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}.
+\]
+由此可得
+\begin{align*}
+v_{\pi_k}-v_{\pi_{k+1}}
+&=(r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k})-(r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_{k+1}})\\
+&\leq(r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_k})-(r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_{k+1}})\\
+&\leq\gamma P_{\pi_{k+1}}(v_{\pi_k}-v_{\pi_{k+1}}).
+\end{align*}
+因此，
+\begin{align*}
+v_{\pi_k}-v_{\pi_{k+1}}
+&\leq\gamma^2P_{\pi_{k+1}}^2(v_{\pi_k}-v_{\pi_{k+1}})\leq\cdots\leq\gamma^nP_{\pi_{k+1}}^n(v_{\pi_k}-v_{\pi_{k+1}})\\
+&\leq\lim_{n\to\infty}\gamma^nP_{\pi_{k+1}}^n(v_{\pi_k}-v_{\pi_{k+1}})=0.
+\end{align*}
+该极限成立是因为当 $n\to\infty$ 时 $\gamma^n\to 0$，且对任意 $n$，$P_{\pi_{k+1}}^n$ 都是非负随机矩阵。这里，随机矩阵（stochastic matrix）是指行和均等于 1 的非负矩阵。
+\end{advbox}
+
+\textbf{为什么策略迭代算法最终能够找到最优策略？}\par\medskip
+
+策略迭代算法产生两个序列。第一个是策略序列：$\{\pi_0,\pi_1,\ldots,\pi_k,\ldots\}$。第二个是状态值序列：$\{v_{\pi_0},v_{\pi_1},\ldots,v_{\pi_k},\ldots\}$。假设 $v^*$ 是最优状态值，则对所有 $k$ 都有 $v_{\pi_k}\leq v^*$。由于策略根据引理 4.1 不断得到改进，我们知道
+\[
+v_{\pi_0}\leq v_{\pi_1}\leq v_{\pi_2}\leq\cdots\leq v_{\pi_k}\leq\cdots\leq v^*.
+\]
+由于 $v_{\pi_k}$ 非递减且始终以 $v^*$ 为上界，根据单调收敛定理（monotone convergence theorem）~\cite{ref12}（附录 C），当 $k\to\infty$ 时 $v_{\pi_k}$ 收敛到一个常值，记为 $v_\infty$。下面的分析表明 $v_\infty=v^*$。
+
+\begin{theorem}[策略迭代的收敛性]
+策略迭代算法产生的状态值序列 $\{v_{\pi_k}\}_{k=0}^{\infty}$ 收敛到最优状态值 $v^*$。因此，策略序列 $\{\pi_k\}_{k=0}^{\infty}$ 收敛到一个最优策略。
+\end{theorem}
+
+该定理的证明见框 4.2。该证明不仅说明了策略迭代算法的收敛性，还揭示了策略迭代算法与值迭代算法之间的关系。粗略地说，如果两种算法从相同的初始猜测出发，那么由于策略评估步骤中嵌入了额外的迭代，策略迭代会比值迭代收敛得更快。当我们在第~\ref{sec:4.3}~节介绍截断策略迭代算法时，这一点会更加清楚。
+
+\begin{advbox}
+\textbf{框 4.2：定理 4.1 的证明}\par\medskip
+
+证明的思路是说明策略迭代算法比值迭代算法收敛得更快。
+
+具体来说，为了证明 $\{v_{\pi_k}\}_{k=0}^{\infty}$ 的收敛性，我们引入另一个序列 $\{v_k\}_{k=0}^{\infty}$，它由
+\[
+v_{k+1}=f(v_k)=\max_{\pi}\left(r_\pi+\gamma P_\pi v_k\right)
+\]
+生成。该迭代算法正是值迭代算法。我们已经知道，给定任意初始值 $v_0$，$v_k$ 都会收敛到 $v^*$。
+
+对于 $k=0$，我们总能找到一个 $v_0$，使得对任意 $\pi_0$ 都有 $v_{\pi_0}\geq v_0$。
+
+下面我们用归纳法证明对所有 $k$ 都有 $v_k\leq v_{\pi_k}\leq v^*$。
+
+对于 $k\geq 0$，假设 $v_{\pi_k}\geq v_k$。对于 $k+1$，我们有
+\begin{align*}
+v_{\pi_{k+1}}-v_{k+1}
+&=(r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_{k+1}})-\max_{\pi}\left(r_\pi+\gamma P_\pi v_k\right)\\
+&\geq(r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_k})-\max_{\pi}\left(r_\pi+\gamma P_\pi v_k\right)\\
+&\qquad\qquad\qquad\text{（因为由引理 4.1 有 }v_{\pi_{k+1}}\geq v_{\pi_k}\text{，且 }P_{\pi_{k+1}}\geq 0\text{）}\\
+&=(r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_{\pi_k})-(r_{\pi'_k}+\gamma P_{\pi'_k}v_k)\\
+&\qquad\qquad\qquad\text{（假设 }\pi'_k=\argmax_{\pi}(r_\pi+\gamma P_\pi v_k)\text{）}\\
+&\geq(r_{\pi'_k}+\gamma P_{\pi'_k}v_{\pi_k})-(r_{\pi'_k}+\gamma P_{\pi'_k}v_k)\\
+&\qquad\qquad\qquad\text{（因为 }\pi_{k+1}=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_k})\text{）}\\
+&=\gamma P_{\pi'_k}(v_{\pi_k}-v_k).
+\end{align*}
+由于 $v_{\pi_k}-v_k\geq 0$ 且 $P_{\pi'_k}$ 非负，我们有 $P_{\pi'_k}(v_{\pi_k}-v_k)\geq 0$，从而 $v_{\pi_{k+1}}-v_{k+1}\geq 0$。
+
+因此，我们可以用归纳法证明，对任意 $k\geq 0$ 都有 $v_k\leq v_{\pi_k}\leq v^*$。由于 $v_k$ 收敛到 $v^*$，$v_{\pi_k}$ 也收敛到 $v^*$。
+\end{advbox}
+
+\subsection{逐元素形式与实现}\label{sec:4.2.2}
+
+要实现策略迭代算法，我们需要研究其逐元素形式。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 首先，策略评估步骤利用式~\eqref{eq:4.4} 中的迭代算法求解 $v_{\pi_k}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}$。该算法的逐元素形式为
+\[
+v_{\pi_k}^{(j+1)}(s)=\sum_a\pi_k(a|s)
+\left(\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_{\pi_k}^{(j)}(s')\right),
+\qquad s\in\states,
+\]
+其中 $j=0,1,2,\ldots$。
+
+\item 其次，策略改进步骤求解 $\pi_{k+1}=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_k})$。该方程的逐元素形式为
+\[
+\pi_{k+1}(s)=\argmax_{\pi}\sum_a\pi(a|s)
+\underbrace{\left(\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_{\pi_k}(s')\right)}_{q_{\pi_k}(s,a)},
+\qquad s\in\states,
+\]
+其中 $q_{\pi_k}(s,a)$ 是策略 $\pi_k$ 下的动作值。令 $a_k^*(s)=\argmax_a q_{\pi_k}(s,a)$，则贪婪最优策略为
+\[
+\pi_{k+1}(a|s)=
+\begin{cases}
+1, & a=a_k^*(s),\\
+0, & a\neq a_k^*(s).
+\end{cases}
+\]
+\end{itemize}
+
+实现细节总结在算法 4.2 中。
+
+\begin{algobox}{算法 4.2\quad 策略迭代算法}
+\textbf{初始化：}已知系统模型 $p(r|s,a)$ 与 $p(s'|s,a)$（对所有 $(s,a)$），初始猜测 $\pi_0$。\par
+\textbf{目标：}搜索最优状态值与一个最优策略。\par
+\textbf{当} $v_{\pi_k}$ 尚未收敛时，对第 $k$ 次迭代，执行
+
+\term{策略评估：}\par
+初始化：任意初始猜测 $v_{\pi_k}^{(0)}$。\par
+\textbf{当} $v_{\pi_k}^{(j)}$ 尚未收敛时，对第 $j$ 次迭代，执行
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 对每个状态 $s\in\states$，执行
+\[
+v_{\pi_k}^{(j+1)}(s)=\sum_a\pi_k(a|s)\left[\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_{\pi_k}^{(j)}(s')\right]
+\]
+\end{enumerate}
+
+\term{策略改进：}
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 对每个状态 $s\in\states$，执行
+  \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+  \item 对每个动作 $a\in\actions$，执行
+    \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+    \item $q_{\pi_k}(s,a)=\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_{\pi_k}(s')$
+    \item $a_k^*(s)=\argmax_a q_{\pi_k}(s,a)$
+    \item 若 $a=a_k^*$，则 $\pi_{k+1}(a|s)=1$；否则 $\pi_{k+1}(a|s)=0$
+    \end{enumerate}
+  \end{enumerate}
+\end{enumerate}
+\end{algobox}
+
+\subsection{示例}\label{sec:4.2.3}
+
+\textbf{一个简单的例子}\par\medskip
+
+考虑图~\ref{fig:4.3} 所示的一个简单例子。共有两个状态和三种可能的动作：$\actions=\{a_\ell,a_0,a_r\}$。这三种动作分别表示向左移动、原地不动和向右移动。奖励设置为 $\rb=-1$，$\rt=1$。折扣率为 $\gamma=0.9$。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figs/fig_4_3.pdf}
+  \caption{一个演示策略迭代算法实现的示例。}
+  \label{fig:4.3}
+\end{figure}
+
+下面我们逐步演示策略迭代算法的实现过程。当 $k=0$ 时，我们从图~\ref{fig:4.3}(a) 所示的初始策略开始。该策略并不好，因为它不朝目标区域移动。下面说明如何应用策略迭代算法获得最优策略。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 首先，在策略评估步骤中，我们需要求解贝尔曼方程：
+\[
+v_{\pi_0}(s_1)=-1+\gamma v_{\pi_0}(s_1),
+\]
+\[
+v_{\pi_0}(s_2)=0+\gamma v_{\pi_0}(s_1).
+\]
+由于方程很简单，可以手工解得
+\[
+v_{\pi_0}(s_1)=-10,\qquad v_{\pi_0}(s_2)=-9.
+\]
+在实践中，可以用式~\eqref{eq:4.4} 中的迭代算法求解该方程。例如，选择初始状态值 $v_{\pi_0}^{(0)}(s_1)=v_{\pi_0}^{(0)}(s_2)=0$。由式~\eqref{eq:4.4} 可得
+\[
+\begin{cases}
+v_{\pi_0}^{(1)}(s_1)=-1+\gamma v_{\pi_0}^{(0)}(s_1)=-1,\\
+v_{\pi_0}^{(1)}(s_2)=0+\gamma v_{\pi_0}^{(0)}(s_1)=0,
+\end{cases}
+\]
+\[
+\begin{cases}
+v_{\pi_0}^{(2)}(s_1)=-1+\gamma v_{\pi_0}^{(1)}(s_1)=-1.9,\\
+v_{\pi_0}^{(2)}(s_2)=0+\gamma v_{\pi_0}^{(1)}(s_1)=-0.9,
+\end{cases}
+\]
+\[
+\begin{cases}
+v_{\pi_0}^{(3)}(s_1)=-1+\gamma v_{\pi_0}^{(2)}(s_1)=-2.71,\\
+v_{\pi_0}^{(3)}(s_2)=0+\gamma v_{\pi_0}^{(2)}(s_1)=-1.71,
+\end{cases}
+\]
+\[
+\vdots
+\]
+随着迭代次数增加，可以看出趋势：当 $j$ 增大时，$v_{\pi_0}^{(j)}(s_1)\to v_{\pi_0}(s_1)=-10$，$v_{\pi_0}^{(j)}(s_2)\to v_{\pi_0}(s_2)=-9$。
+
+\item 其次，在策略改进步骤中，关键是计算每个状态—动作对的 $q_{\pi_0}(s,a)$。下面的 q 表可以用来演示这一过程：
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{c|ccc}
+\toprule
+$q_{\pi_k}(s,a)$ & $a_\ell$ & $a_0$ & $a_r$ \\
+\midrule
+$s_1$ & $-1+\gamma v_{\pi_k}(s_1)$ & $0+\gamma v_{\pi_k}(s_1)$ & $1+\gamma v_{\pi_k}(s_2)$ \\
+$s_2$ & $0+\gamma v_{\pi_k}(s_1)$ & $1+\gamma v_{\pi_k}(s_2)$ & $-1+\gamma v_{\pi_k}(s_2)$ \\
+\bottomrule
+\end{tabular}
+\caption{图~\ref{fig:4.3} 所示示例中 $q_{\pi_k}(s,a)$ 的表达式。}
+\label{tab:4.4}
+\end{table}
+
+将上一步策略评估中得到的 $v_{\pi_0}(s_1)=-10$、$v_{\pi_0}(s_2)=-9$ 代入表~\ref{tab:4.4}，得到表~\ref{tab:4.5}。
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{c|ccc}
+\toprule
+$q_{\pi_0}(s,a)$ & $a_\ell$ & $a_0$ & $a_r$ \\
+\midrule
+$s_1$ & $-10$ & $-9$ & $-7.1$ \\
+$s_2$ & $-9$ & $-7.1$ & $-9.1$ \\
+\bottomrule
+\end{tabular}
+\caption{$k=0$ 时 $q_{\pi_k}(s,a)$ 的取值。}
+\label{tab:4.5}
+\end{table}
+
+通过寻找 $q_{\pi_0}$ 的最大值，可以得到改进后的策略 $\pi_1$：
+\[
+\pi_1(a_r|s_1)=1,\qquad \pi_1(a_0|s_2)=1.
+\]
+该策略如图~\ref{fig:4.3}(b) 所示。显然，该策略是最优的。
+\end{itemize}
+
+上述过程表明，在这个简单的例子中，一次迭代就足以找到最优策略。对于更复杂的例子，需要更多次迭代。
+
+\textbf{一个更复杂的例子}\par\medskip
+
+下面用图~\ref{fig:4.4} 所示的一个更复杂的例子来演示策略迭代算法。奖励设置为 $\rb=-1$，$\rf=-10$，$\rt=1$。折扣率为 $\gamma=0.9$。从随机初始策略（图~\ref{fig:4.4}(a)）出发，策略迭代算法可以收敛到最优策略（图~\ref{fig:4.4}(h)）。在迭代过程中可以观察到两个有趣的现象。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 第一，如果观察策略如何演化，会发现一个有趣的规律：靠近目标区域的状态比远离目标区域的状态更早找到最优策略。只有近处的状态先找到通往目标的轨迹，远处的状态才能找到经过这些近处状态到达目标的轨迹。
+\item 第二，状态值的空间分布呈现出一种有趣的模式：位置越靠近目标的状态，其状态值越大。造成这种模式的原因是，从较远状态出发的智能体必须经过很多步才能获得正奖励。这样的奖励会被严重折扣，因而相对较小。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/fig_4_4.pdf}
+  \caption{策略迭代算法生成的策略的演化过程。}
+  \label{fig:4.4}
+\end{figure}
+
+\section{截断策略迭代}\label{sec:4.3}
+
+下面介绍一个更一般的算法，称为截断策略迭代（truncated policy iteration）。我们将看到，值迭代算法和策略迭代算法都是截断策略迭代算法的特例。
+
+\subsection{值迭代与策略迭代的比较}\label{sec:4.3.1}
+
+首先，我们通过列出两个算法的步骤来比较值迭代算法与策略迭代算法。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 策略迭代：选择任意初始策略 $\pi_0$。在第 $k$ 次迭代中，执行以下两个步骤。
+  \begin{itemize}[leftmargin=1.4em,label=--]
+  \item 步骤 1：策略评估（policy evaluation，PE）。给定 $\pi_k$，由
+  \[
+  v_{\pi_k}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}
+  \]
+  求解 $v_{\pi_k}$。
+  \item 步骤 2：策略改进（policy improvement，PI）。给定 $v_{\pi_k}$，由
+  \[
+  \pi_{k+1}=\argmax_{\pi}\left(r_\pi+\gamma P_\pi v_{\pi_k}\right)
+  \]
+  求解 $\pi_{k+1}$。
+  \end{itemize}
+\item 值迭代：选择任意初始值 $v_0$。在第 $k$ 次迭代中，执行以下两个步骤。
+  \begin{itemize}[leftmargin=1.4em,label=--]
+  \item 步骤 1：策略更新（policy update，PU）。给定 $v_k$，由
+  \[
+  \pi_{k+1}=\argmax_{\pi}\left(r_\pi+\gamma P_\pi v_k\right)
+  \]
+  求解 $\pi_{k+1}$。
+  \item 步骤 2：值更新（value update，VU）。给定 $\pi_{k+1}$，由
+  \[
+  v_{k+1}=r_{\pi_{k+1}}+\gamma P_{\pi_{k+1}}v_k
+  \]
+  求解 $v_{k+1}$。
+  \end{itemize}
+\end{itemize}
+
+上述两个算法的步骤可以图示为
+\[
+\begin{aligned}
+\text{策略迭代：}&\quad \pi_0\xrightarrow{PE}v_{\pi_0}\xrightarrow{PI}\pi_1\xrightarrow{PE}v_{\pi_1}\xrightarrow{PI}\pi_2\xrightarrow{PE}v_{\pi_2}\xrightarrow{PI}\cdots\\
+\text{值迭代：}&\quad v_0\xrightarrow{PU}\pi'_1\xrightarrow{VU}v_1\xrightarrow{PU}\pi'_2\xrightarrow{VU}v_2\xrightarrow{PU}\cdots
+\end{aligned}
+\]
+可以看出，两个算法的流程非常相似。
+
+我们进一步仔细考察它们的值步骤，以看出两个算法之间的差异。具体来说，让两个算法从相同的初始条件出发：$v_0=v_{\pi_0}$。两个算法的过程列于表~\ref{tab:4.6}。在前三步中，由于 $v_0=v_{\pi_0}$，两个算法产生相同的结果。它们在第四步出现差异。在第四步中，值迭代算法执行 $v_1=r_{\pi_1}+\gamma P_{\pi_1}v_0$，这是一步计算；而策略迭代算法求解 $v_{\pi_1}=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}$，这需要无穷多次迭代。如果我们把第四步中求解 $v_{\pi_1}=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}$ 的迭代过程明确写出来，一切就都清楚了。令 $v_{\pi_1}^{(0)}=v_0$，我们有
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & 策略迭代算法 & 值迭代算法 & 注释 \\
+\midrule
+1) 策略： & $\pi_0$ & 不适用 & \\
+2) 值： & $v_{\pi_0}=r_{\pi_0}+\gamma P_{\pi_0}v_{\pi_0}$ & $v_0:=v_{\pi_0}$ & \\
+3) 策略： & $\pi_1=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_0})$ & $\pi_1=\argmax_{\pi}(r_\pi+\gamma P_\pi v_0)$ & 两个策略相同 \\
+4) 值： & $v_{\pi_1}=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}$ & $v_1=r_{\pi_1}+\gamma P_{\pi_1}v_0$ & 由于 $v_{\pi_1}\geq v_{\pi_0}$，故 $v_{\pi_1}\geq v_1$ \\
+5) 策略： & $\pi_2=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_1})$ & $\pi'_2=\argmax_{\pi}(r_\pi+\gamma P_\pi v_1)$ & \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+\bottomrule
+\end{tabular}
+\caption{策略迭代与值迭代实现步骤的比较。}
+\label{tab:4.6}
+\end{table}
+
+\[
+\begin{aligned}
+&& v_{\pi_1}^{(0)}&=v_0\\
+\text{值迭代}\leftarrow v_1\leftarrow\quad
+&& v_{\pi_1}^{(1)}&=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}^{(0)}\\
+&& v_{\pi_1}^{(2)}&=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}^{(1)}\\
+&&&\vdots\\
+\text{截断策略迭代}\leftarrow\bar v_1\leftarrow\quad
+&& v_{\pi_1}^{(j)}&=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}^{(j-1)}\\
+&&&\vdots\\
+\text{策略迭代}\leftarrow v_{\pi_1}\leftarrow\quad
+&& v_{\pi_1}^{(\infty)}&=r_{\pi_1}+\gamma P_{\pi_1}v_{\pi_1}^{(\infty)}
+\end{aligned}
+\]
+
+从上述过程可以得到以下观察。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 如果只运行一次迭代，那么 $v_{\pi_1}^{(1)}$ 实际上就是值迭代算法中计算出的 $v_1$。
+\item 如果运行无穷多次迭代，那么 $v_{\pi_1}^{(\infty)}$ 实际上就是策略迭代算法中计算出的 $v_{\pi_1}$。
+\item 如果只运行有限次迭代（记为 $j_{\mathrm{truncate}}$），那么这样的算法称为截断策略迭代。之所以称为截断，是因为从 $j_{\mathrm{truncate}}$ 到 $\infty$ 的其余迭代被截断了。
+\end{itemize}
+
+因此，值迭代算法和策略迭代算法可以看作截断策略迭代算法的两种极端情形：值迭代在 $j_{\mathrm{truncate}}=1$ 时终止，而策略迭代在 $j_{\mathrm{truncate}}=\infty$ 时终止。应当指出，尽管上述比较具有说明意义，但它基于 $v_{\pi_1}^{(0)}=v_0=v_{\pi_0}$ 这一条件。没有这一条件，就不能直接比较这两个算法。
+
+\subsection{截断策略迭代算法}\label{sec:4.3.2}
+
+简而言之，截断策略迭代算法与策略迭代算法相同，只是在策略评估步骤中仅运行有限次迭代。其实现细节总结在算法 4.3 中。值得注意的是，算法中的 $v_k$ 和 $v_k^{(j)}$ 并不是状态值。相反，它们只是真实状态值的近似，因为策略评估步骤中只执行了有限次迭代。
+
+\begin{algobox}{算法 4.3\quad 截断策略迭代算法}
+\textbf{初始化：}已知所有 $(s,a)$ 的概率模型 $p(r|s,a)$ 与 $p(s'|s,a)$，初始猜测 $\pi_0$。\par
+\textbf{目标：}搜索最优状态值与一个最优策略。\par
+\textbf{当} $v_k$ 尚未收敛时，对第 $k$ 次迭代，执行
+
+\term{策略评估：}\par
+初始化：选择初始猜测 $v_k^{(0)}=v_{k-1}$。最大迭代次数设为 $j_{\mathrm{truncate}}$。\par
+\textbf{当} $j<j_{\mathrm{truncate}}$ 时，执行
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 对每个状态 $s\in\states$，执行
+\[
+v_k^{(j+1)}(s)=\sum_a\pi_k(a|s)\left[\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_k^{(j)}(s')\right]
+\]
+\end{enumerate}
+令 $v_k=v_k^{(j_{\mathrm{truncate}})}$。\par
+
+\term{策略改进：}
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+\item 对每个状态 $s\in\states$，执行
+  \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+  \item 对每个动作 $a\in\actions(s)$，执行
+    \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+    \item $q_k(s,a)=\sum_r p(r|s,a)r+\gamma\sum_{s'}p(s'|s,a)v_k(s')$
+    \item $a_k^*(s)=\argmax_a q_k(s,a)$
+    \item 若 $a=a_k^*$，则 $\pi_{k+1}(a|s)=1$；否则 $\pi_{k+1}(a|s)=0$
+    \end{enumerate}
+  \end{enumerate}
+\end{enumerate}
+\end{algobox}
+
+如果 $v_k$ 不等于 $v_{\pi_k}$，该算法仍然能够找到最优策略吗？答案是肯定的。直观上，截断策略迭代介于值迭代与策略迭代之间。一方面，由于它在策略评估步骤中计算了不止一次迭代，因此它比值迭代算法收敛得更快；另一方面，由于它只计算有限次迭代，因此它比策略迭代算法收敛得更慢。这种直觉如图~\ref{fig:4.5} 所示。下面的分析也支持这种直觉。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figs/fig_4_5.pdf}
+  \caption{值迭代、策略迭代与截断策略迭代三种算法之间关系的示意图。}
+  \label{fig:4.5}
+\end{figure}
+
+\begin{proposition}[值的改进]
+考虑策略评估步骤中的迭代算法：
+\[
+v_{\pi_k}^{(j+1)}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}^{(j)},\qquad j=0,1,2,\ldots
+\]
+若初始猜测选为 $v_{\pi_k}^{(0)}=v_{\pi_{k-1}}$，则对 $j=0,1,2,\ldots$ 有
+\[
+v_{\pi_k}^{(j+1)}\geq v_{\pi_k}^{(j)}.
+\]
+\end{proposition}
+
+\begin{advbox}
+\textbf{框 4.3：命题 4.1 的证明}\par\medskip
+
+首先，由于 $v_{\pi_k}^{(j)}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}^{(j-1)}$ 且 $v_{\pi_k}^{(j+1)}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}^{(j)}$，我们有
+\begin{equation}
+v_{\pi_k}^{(j+1)}-v_{\pi_k}^{(j)}
+=\gamma P_{\pi_k}\left(v_{\pi_k}^{(j)}-v_{\pi_k}^{(j-1)}\right)
+=\cdots
+=\gamma^j P_{\pi_k}^j\left(v_{\pi_k}^{(1)}-v_{\pi_k}^{(0)}\right).
+\tag{4.5}\label{eq:4.5}
+\end{equation}
+
+其次，由于 $v_{\pi_k}^{(0)}=v_{\pi_{k-1}}$，我们有
+\[
+v_{\pi_k}^{(1)}=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_k}^{(0)}
+=r_{\pi_k}+\gamma P_{\pi_k}v_{\pi_{k-1}}
+\geq r_{\pi_{k-1}}+\gamma P_{\pi_{k-1}}v_{\pi_{k-1}}
+=v_{\pi_{k-1}}
+=v_{\pi_k}^{(0)},
+\]
+其中不等式成立是因为 $\pi_k=\argmax_{\pi}(r_\pi+\gamma P_\pi v_{\pi_{k-1}})$。将 $v_{\pi_k}^{(1)}\geq v_{\pi_k}^{(0)}$ 代入式~\eqref{eq:4.5}，可得 $v_{\pi_k}^{(j+1)}\geq v_{\pi_k}^{(j)}$。
+\end{advbox}
+
+值得注意的是，命题 4.1 需要假设 $v_{\pi_k}^{(0)}=v_{\pi_{k-1}}$。然而，$v_{\pi_{k-1}}$ 在实践中是不可得的，只有 $v_{k-1}$ 是可得的。尽管如此，命题 4.1 仍然有助于理解截断策略迭代算法的收敛性。关于这一主题更深入的讨论可参见 [2, 第 6.5 节]。
+
+到目前为止，截断策略迭代的优点已经很清楚。与策略迭代算法相比，截断策略迭代在策略评估步骤中只需要有限次迭代，因此计算效率更高。与值迭代相比，截断策略迭代算法可以通过在策略评估步骤中多运行几次迭代来加快收敛速度。
+
+
+\section{小结}\label{sec:4.4}
+
+本章介绍了三个可用于寻找最优策略的算法。
+
+\begin{itemize}[leftmargin=1.6em]
+\item 值迭代：值迭代算法就是压缩映射定理为求解贝尔曼最优方程所给出的算法。它可以分解为两个步骤：值更新与策略更新。
+\item 策略迭代：策略迭代算法比值迭代算法稍微复杂一些。它也包含两个步骤：策略评估与策略改进。
+\item 截断策略迭代：值迭代算法和策略迭代算法可以看作截断策略迭代算法的两种极端情形。
+\end{itemize}
+
+这三个算法的一个共同特点是，每次迭代都有两个步骤。一个步骤更新值，另一个步骤更新策略。值与策略更新相互作用的思想广泛存在于强化学习算法中。这种思想也称为广义策略迭代（generalized policy iteration）~\cite{ref3}。
+
+最后，本章介绍的算法需要系统模型。从第 5 章开始，我们将研究无模型强化学习算法。我们将看到，无模型算法可以通过扩展本章介绍的算法得到。
+
+\section{问答}\label{sec:4.5}
+
+\begin{qa}
+\item \textbf{问：}值迭代算法是否保证能够找到最优策略？
+
+\textbf{答：}是的。这是因为值迭代正是上一章中由压缩映射定理为求解贝尔曼最优方程所给出的算法。该算法的收敛性由压缩映射定理保证。
+
+\item \textbf{问：}值迭代算法产生的中间值是状态值吗？
+
+\textbf{答：}不是。不能保证这些值满足任何策略的贝尔曼方程。
+
+\item \textbf{问：}策略迭代算法包含哪些步骤？
+
+\textbf{答：}策略迭代算法的每次迭代包含两个步骤：策略评估与策略改进。在策略评估步骤中，算法旨在求解贝尔曼方程，以获得当前策略的状态值；在策略改进步骤中，算法旨在更新策略，使新生成的策略具有更大的状态值。
+
+\item \textbf{问：}策略迭代算法中是否嵌入了另一个迭代算法？
+
+\textbf{答：}是的。在策略迭代算法的策略评估步骤中，需要一个迭代算法来求解当前策略的贝尔曼方程。
+
+\item \textbf{问：}策略迭代算法产生的中间值是状态值吗？
+
+\textbf{答：}是的。这是因为这些值是当前策略贝尔曼方程的解。
+
+\item \textbf{问：}策略迭代算法是否保证能够找到最优策略？
+
+\textbf{答：}是的。本章已经给出了其收敛性的严格证明。
+
+\item \textbf{问：}截断策略迭代算法与策略迭代算法之间是什么关系？
+
+\textbf{答：}顾名思义，截断策略迭代算法可以通过在策略评估步骤中仅执行有限次迭代，从策略迭代算法得到。
+
+\item \textbf{问：}截断策略迭代与值迭代之间是什么关系？
+
+\textbf{答：}值迭代可以看作截断策略迭代的一种极端情形，即在策略评估步骤中只运行一次迭代。
+
+\item \textbf{问：}截断策略迭代算法产生的中间值是状态值吗？
+
+\textbf{答：}不是。只有在策略评估步骤中运行无穷多次迭代，才能得到真实的状态值。如果只运行有限次迭代，就只能得到真实状态值的近似。
+
+\item \textbf{问：}在截断策略迭代算法的策略评估步骤中，应该运行多少次迭代？
+
+\textbf{答：}一般准则是运行几次，但不要太多。在策略评估步骤中运行少量迭代可以加快整体收敛速度，但运行太多次迭代并不会显著加快收敛速度。
+
+\item \textbf{问：}什么是广义策略迭代？
+
+\textbf{答：}广义策略迭代不是一个具体的算法，而是指值与策略更新相互作用的一般思想。这种思想源于策略迭代算法。本书介绍的大多数强化学习算法都属于广义策略迭代的范畴。
+
+\item \textbf{问：}什么是有模型强化学习与无模型强化学习？
+
+\textbf{答：}尽管本章介绍的算法能够找到最优策略，但它们通常被称为动态规划算法而不是强化学习算法，因为它们需要系统模型。强化学习算法可以分为两类：有模型（model-based）与无模型（model-free）。这里，“有模型”并不是指需要系统模型。相反，有模型强化学习使用数据来估计系统模型，并在学习过程中使用该模型。相比之下，无模型强化学习在学习过程中不涉及模型估计。关于有模型强化学习的更多信息可参见 [13--16]。
+\end{qa}
