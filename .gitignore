@@ -33,6 +33,15 @@ build/
 __pycache__/
 *.py[cod]
 
+# Web (VitePress)
+/docs/
+web/node_modules/
+web/.vitepress/cache/
+web/.vitepress/dist/
+web/src/.vitepress/cache/
+web/src/.vitepress/dist/
+*.tsbuildinfo
+
 # OS & editor files
 .DS_Store
 ._*
