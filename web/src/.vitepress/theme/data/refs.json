@@ -1,0 +1,974 @@
+{
+  "1": {
+    "num": 1,
+    "key": "ref1",
+    "author": "Mark Pinsky and Samuel Karlin",
+    "title": "An introduction to stochastic modeling",
+    "year": "1998",
+    "venue": "Academic Press",
+    "formatted": "Mark Pinsky and Samuel Karlin. An introduction to stochastic modeling. 3rd ed., Academic Press, 1998."
+  },
+  "2": {
+    "num": 2,
+    "key": "ref2",
+    "author": "Martin L. Puterman",
+    "title": "Markov decision processes: Discrete stochastic dynamic programming",
+    "year": "2014",
+    "venue": "John Wiley & Sons",
+    "formatted": "Martin L. Puterman. Markov decision processes: Discrete stochastic dynamic programming. John Wiley & Sons, 2014."
+  },
+  "3": {
+    "num": 3,
+    "key": "ref3",
+    "author": "Richard S. Sutton and Andrew G. Barto",
+    "title": "Reinforcement learning: An introduction",
+    "year": "2018",
+    "venue": "MIT Press",
+    "formatted": "Richard S. Sutton and Andrew G. Barto. Reinforcement learning: An introduction. 2nd ed., MIT Press, 2018."
+  },
+  "4": {
+    "num": 4,
+    "key": "ref4",
+    "author": "Roger A. Horn and Charles R. Johnson",
+    "title": "Matrix analysis",
+    "year": "2012",
+    "venue": "Cambridge University Press",
+    "formatted": "Roger A. Horn and Charles R. Johnson. Matrix analysis. Cambridge University Press, 2012."
+  },
+  "5": {
+    "num": 5,
+    "key": "ref5",
+    "author": "Dimitri P. Bertsekas and John N. Tsitsiklis",
+    "title": "Neuro-dynamic programming",
+    "year": "1996",
+    "venue": "Athena Scientific",
+    "formatted": "Dimitri P. Bertsekas and John N. Tsitsiklis. Neuro-dynamic programming. Athena Scientific, 1996."
+  },
+  "6": {
+    "num": 6,
+    "key": "ref6",
+    "author": "Hassan K. Khalil",
+    "title": "Nonlinear systems",
+    "year": "2002",
+    "venue": "Prentice Hall",
+    "formatted": "Hassan K. Khalil. Nonlinear systems. 3rd ed., Prentice Hall, 2002."
+  },
+  "7": {
+    "num": 7,
+    "key": "ref7",
+    "author": "Gilbert Strang",
+    "title": "Calculus",
+    "year": "1991",
+    "venue": "Wellesley-Cambridge Press",
+    "formatted": "Gilbert Strang. Calculus. Wellesley-Cambridge Press, 1991."
+  },
+  "8": {
+    "num": 8,
+    "key": "ref8",
+    "author": "Ádám Besenyei",
+    "title": "A brief history of the mean value theorem",
+    "year": "2012",
+    "venue": "Lecture notes",
+    "formatted": "Ádám Besenyei. “A brief history of the mean value theorem.” Lecture notes, 2012."
+  },
+  "9": {
+    "num": 9,
+    "key": "ref9",
+    "author": "Andrew Y. Ng, Daishi Harada, and Stuart Russell",
+    "title": "Policy invariance under reward transformations: Theory and application to reward shaping",
+    "year": "1999",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Andrew Y. Ng, Daishi Harada, and Stuart Russell. “Policy invariance under reward transformations: Theory and application to reward shaping.” In International Conference on Machine Learning, vol. 99, pp. 278–287, 1999."
+  },
+  "10": {
+    "num": 10,
+    "key": "ref10",
+    "author": "Richard E. Bellman",
+    "title": "Dynamic programming",
+    "year": "2010",
+    "venue": "Princeton University Press",
+    "formatted": "Richard E. Bellman. Dynamic programming. Princeton University Press, 2010."
+  },
+  "11": {
+    "num": 11,
+    "key": "ref11",
+    "author": "Richard E. Bellman and Stuart E. Dreyfus",
+    "title": "Applied dynamic programming",
+    "year": "2015",
+    "venue": "Princeton University Press",
+    "formatted": "Richard E. Bellman and Stuart E. Dreyfus. Applied dynamic programming. Princeton University Press, 2015."
+  },
+  "12": {
+    "num": 12,
+    "key": "ref12",
+    "author": "John Bibby",
+    "title": "Axiomatisations of the average and a further generalisation of monotonic sequences",
+    "year": "1974",
+    "venue": "Glasgow Mathematical Journal",
+    "formatted": "John Bibby. “Axiomatisations of the average and a further generalisation of monotonic sequences.” Glasgow Mathematical Journal, vol. 15, no. 1, pp. 63–65, 1974."
+  },
+  "13": {
+    "num": 13,
+    "key": "ref13",
+    "author": "Andreas S. Polydoros and Lazaros Nalpantidis",
+    "title": "Survey of model-based reinforcement learning: Applications on robotics",
+    "year": "2017",
+    "venue": "Journal of Intelligent & Robotic Systems",
+    "formatted": "Andreas S. Polydoros and Lazaros Nalpantidis. “Survey of model-based reinforcement learning: Applications on robotics.” Journal of Intelligent & Robotic Systems, vol. 86, no. 2, pp. 153–173, 2017."
+  },
+  "14": {
+    "num": 14,
+    "key": "ref14",
+    "author": "Thomas M. Moerland, Joost Broekens, Aske Plaat, and Catholijn M. Jonker",
+    "title": "Model-based reinforcement learning: A survey",
+    "year": "2023",
+    "venue": "Foundations and Trends in Machine Learning",
+    "formatted": "Thomas M. Moerland, Joost Broekens, Aske Plaat, and Catholijn M. Jonker. “Model-based reinforcement learning: A survey.” Foundations and Trends in Machine Learning, vol. 16, no. 1, pp. 1–118, 2023."
+  },
+  "15": {
+    "num": 15,
+    "key": "ref15",
+    "author": "Fan-Ming Luo, Tian Xu, Hang Lai, Xiong-Hui Chen, Weinan Zhang, and Yang Yu",
+    "title": "A survey on model-based reinforcement learning",
+    "year": "2022",
+    "venue": "",
+    "formatted": "Fan-Ming Luo, Tian Xu, Hang Lai, Xiong-Hui Chen, Weinan Zhang, and Yang Yu. “A survey on model-based reinforcement learning.” 2022."
+  },
+  "16": {
+    "num": 16,
+    "key": "ref16",
+    "author": "Xihuai Wang, Zifan Zhang, and Weinan Zhang",
+    "title": "Model-based multi-agent reinforcement learning: Recent progress and prospects",
+    "year": "2022",
+    "venue": "",
+    "formatted": "Xihuai Wang, Zifan Zhang, and Weinan Zhang. “Model-based multi-agent reinforcement learning: Recent progress and prospects.” 2022."
+  },
+  "17": {
+    "num": 17,
+    "key": "ref17",
+    "author": "Martin Riedmiller, Roland Hafner, Thomas Lampe, Michael Neunert, Jonas Degrave, Tobias Wiele, Volodymyr Mnih, Nicolas Heess, and Jost Tobias Springenberg",
+    "title": "Learning by playing solving sparse reward tasks from scratch",
+    "year": "2018",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Martin Riedmiller, Roland Hafner, Thomas Lampe, Michael Neunert, Jonas Degrave, Tobias Wiele, Volodymyr Mnih, Nicolas Heess, and Jost Tobias Springenberg. “Learning by playing solving sparse reward tasks from scratch.” In International Conference on Machine Learning, pp. 4344–4353, 2018."
+  },
+  "18": {
+    "num": 18,
+    "key": "ref18",
+    "author": "Julian Ibarz, Jie Tan, Chelsea Finn, Mrinal Kalakrishnan, Peter Pastor, and Sergey Levine",
+    "title": "How to train your robot with deep reinforcement learning: Lessons we have learned",
+    "year": "2021",
+    "venue": "The International Journal of Robotics Research",
+    "formatted": "Julian Ibarz, Jie Tan, Chelsea Finn, Mrinal Kalakrishnan, Peter Pastor, and Sergey Levine. “How to train your robot with deep reinforcement learning: Lessons we have learned.” The International Journal of Robotics Research, vol. 40, no. 4-5, pp. 698–721, 2021."
+  },
+  "19": {
+    "num": 19,
+    "key": "ref19",
+    "author": "Sanmit Narvekar, Bei Peng, Matteo Leonetti, Jivko Sinapov, Matthew E. Taylor, and Peter Stone",
+    "title": "Curriculum learning for reinforcement learning domains: A framework and survey",
+    "year": "2020",
+    "venue": "The Journal of Machine Learning Research",
+    "formatted": "Sanmit Narvekar, Bei Peng, Matteo Leonetti, Jivko Sinapov, Matthew E. Taylor, and Peter Stone. “Curriculum learning for reinforcement learning domains: A framework and survey.” The Journal of Machine Learning Research, vol. 21, no. 1, pp. 7382–7431, 2020."
+  },
+  "20": {
+    "num": 20,
+    "key": "ref20",
+    "author": "Csaba Szepesvári",
+    "title": "Algorithms for reinforcement learning",
+    "year": "2010",
+    "venue": "Springer",
+    "formatted": "Csaba Szepesvári. Algorithms for reinforcement learning. Springer, 2010."
+  },
+  "21": {
+    "num": 21,
+    "key": "ref21",
+    "author": "A. Maroti",
+    "title": "RBED: Reward based epsilon decay",
+    "year": "2019",
+    "venue": "",
+    "formatted": "A. Maroti. “RBED: Reward based epsilon decay.” 2019."
+  },
+  "22": {
+    "num": 22,
+    "key": "ref22",
+    "author": "Volodymyr Mnih, Koray Kavukcuoglu, David Silver, Andrei A. Rusu, Joel Veness, Marc G. Bellemare, Alex Graves, Martin Riedmiller, Andreas K. Fidjeland, Georg Ostrovski, Sander Petersen, Charles Beattie, Amir Sadik, Ioannis Antonoglou, Helen King, Dharshan Kumaran, Daan Wierstra, Shane Legg, and Demis Hassabis",
+    "title": "Human-level control through deep reinforcement learning",
+    "year": "2015",
+    "venue": "Nature",
+    "formatted": "Volodymyr Mnih, Koray Kavukcuoglu, David Silver, Andrei A. Rusu, Joel Veness, Marc G. Bellemare, Alex Graves, Martin Riedmiller, Andreas K. Fidjeland, Georg Ostrovski, Sander Petersen, Charles Beattie, Amir Sadik, Ioannis Antonoglou, Helen King, Dharshan Kumaran, Daan Wierstra, Shane Legg, and Demis Hassabis. “Human-level control through deep reinforcement learning.” Nature, vol. 518, no. 7540, pp. 529–533, 2015."
+  },
+  "23": {
+    "num": 23,
+    "key": "ref23",
+    "author": "Will Dabney, Georg Ostrovski, and André Barreto",
+    "title": "Temporally-extended epsilon-greedy exploration",
+    "year": "2020",
+    "venue": "",
+    "formatted": "Will Dabney, Georg Ostrovski, and André Barreto. “Temporally-extended epsilon-greedy exploration.” 2020."
+  },
+  "24": {
+    "num": 24,
+    "key": "ref24",
+    "author": "Han-Fu Chen",
+    "title": "Stochastic approximation and its applications",
+    "year": "2006",
+    "venue": "Springer Science & Business Media",
+    "formatted": "Han-Fu Chen. Stochastic approximation and its applications. Springer Science & Business Media, 2006."
+  },
+  "25": {
+    "num": 25,
+    "key": "ref25",
+    "author": "Herbert Robbins and Sutton Monro",
+    "title": "A stochastic approximation method",
+    "year": "1951",
+    "venue": "The Annals of Mathematical Statistics",
+    "formatted": "Herbert Robbins and Sutton Monro. “A stochastic approximation method.” The Annals of Mathematical Statistics, pp. 400–407, 1951."
+  },
+  "26": {
+    "num": 26,
+    "key": "ref26",
+    "author": "Jan Venter",
+    "title": "An extension of the Robbins-Monro procedure",
+    "year": "1967",
+    "venue": "The Annals of Mathematical Statistics",
+    "formatted": "Jan Venter. “An extension of the Robbins-Monro procedure.” The Annals of Mathematical Statistics, vol. 38, no. 1, pp. 181–190, 1967."
+  },
+  "27": {
+    "num": 27,
+    "key": "ref27",
+    "author": "David Ruppert",
+    "title": "Efficient estimations from a slowly convergent Robbins-Monro process",
+    "year": "1988",
+    "venue": "",
+    "formatted": "David Ruppert. “Efficient estimations from a slowly convergent Robbins-Monro process.” 1988."
+  },
+  "28": {
+    "num": 28,
+    "key": "ref28",
+    "author": "Jeffrey Lagarias",
+    "title": "Euler's constant: Euler's work and modern developments",
+    "year": "2013",
+    "venue": "Bulletin of the American Mathematical Society",
+    "formatted": "Jeffrey Lagarias. “Euler's constant: Euler's work and modern developments.” Bulletin of the American Mathematical Society, vol. 50, no. 4, pp. 527–628, 2013."
+  },
+  "29": {
+    "num": 29,
+    "key": "ref29",
+    "author": "John H. Conway and Richard Guy",
+    "title": "The book of numbers",
+    "year": "1998",
+    "venue": "Springer Science & Business Media",
+    "formatted": "John H. Conway and Richard Guy. The book of numbers. Springer Science & Business Media, 1998."
+  },
+  "30": {
+    "num": 30,
+    "key": "ref30",
+    "author": "S. Ghosh",
+    "title": "The Basel problem",
+    "year": "2020",
+    "venue": "",
+    "formatted": "S. Ghosh. “The Basel problem.” 2020."
+  },
+  "31": {
+    "num": 31,
+    "key": "ref31",
+    "author": "Aryeh Dvoretzky",
+    "title": "On stochastic approximation",
+    "year": "1956",
+    "venue": "The Third Berkeley Symposium on Mathematical Statistics and Probability",
+    "formatted": "Aryeh Dvoretzky. “On stochastic approximation.” In The Third Berkeley Symposium on Mathematical Statistics and Probability, 1956."
+  },
+  "32": {
+    "num": 32,
+    "key": "ref32",
+    "author": "Tommi Jaakkola, Michael I. Jordan, and Satinder P. Singh",
+    "title": "On the convergence of stochastic iterative dynamic programming algorithms",
+    "year": "1994",
+    "venue": "Neural Computation",
+    "formatted": "Tommi Jaakkola, Michael I. Jordan, and Satinder P. Singh. “On the convergence of stochastic iterative dynamic programming algorithms.” Neural Computation, vol. 6, no. 6, pp. 1185–1201, 1994."
+  },
+  "33": {
+    "num": 33,
+    "key": "ref33",
+    "author": "Thomas Kailath, Ali H. Sayed, and Babak Hassibi",
+    "title": "Linear estimation",
+    "year": "2000",
+    "venue": "Prentice Hall",
+    "formatted": "Thomas Kailath, Ali H. Sayed, and Babak Hassibi. Linear estimation. Prentice Hall, 2000."
+  },
+  "34": {
+    "num": 34,
+    "key": "ref34",
+    "author": "Charles K. Chui and Guanrong Chen",
+    "title": "Kalman filtering",
+    "year": "2017",
+    "venue": "Springer",
+    "formatted": "Charles K. Chui and Guanrong Chen. Kalman filtering. Springer, 2017."
+  },
+  "35": {
+    "num": 35,
+    "key": "ref35",
+    "author": "Gavin A. Rummery and Mahesan Niranjan",
+    "title": "On-line Q-learning using connectionist systems",
+    "year": "1994",
+    "venue": "",
+    "formatted": "Gavin A. Rummery and Mahesan Niranjan. “On-line Q-learning using connectionist systems.” 1994."
+  },
+  "36": {
+    "num": 36,
+    "key": "ref36",
+    "author": "Harm Van Seijen, Hado Van Hasselt, Shimon Whiteson, and Marco Wiering",
+    "title": "A theoretical and empirical analysis of Expected Sarsa",
+    "year": "2009",
+    "venue": "IEEE Symposium on Adaptive Dynamic Programming and Reinforcement Learning",
+    "formatted": "Harm Van Seijen, Hado Van Hasselt, Shimon Whiteson, and Marco Wiering. “A theoretical and empirical analysis of Expected Sarsa.” In IEEE Symposium on Adaptive Dynamic Programming and Reinforcement Learning, pp. 177–184, 2009."
+  },
+  "37": {
+    "num": 37,
+    "key": "ref37",
+    "author": "Michael Ganger, Ethan Duryea, and William Hu",
+    "title": "Double Sarsa and double expected Sarsa with shallow and deep learning",
+    "year": "2016",
+    "venue": "Journal of Data Analysis and Information Processing",
+    "formatted": "Michael Ganger, Ethan Duryea, and William Hu. “Double Sarsa and double expected Sarsa with shallow and deep learning.” Journal of Data Analysis and Information Processing, vol. 4, no. 4, pp. 159–176, 2016."
+  },
+  "38": {
+    "num": 38,
+    "key": "ref38",
+    "author": "Christopher J. C. H. Watkins",
+    "title": "Learning from delayed rewards",
+    "year": "1989",
+    "venue": "King's College",
+    "formatted": "Christopher J. C. H. Watkins. “Learning from delayed rewards.” PhD thesis, King's College, 1989."
+  },
+  "39": {
+    "num": 39,
+    "key": "ref39",
+    "author": "Christopher J. Watkins and Peter Dayan",
+    "title": "Q-learning",
+    "year": "1992",
+    "venue": "Machine Learning",
+    "formatted": "Christopher J. Watkins and Peter Dayan. “Q-learning.” Machine Learning, vol. 8, no. 3-4, pp. 279–292, 1992."
+  },
+  "40": {
+    "num": 40,
+    "key": "ref40",
+    "author": "Tim C. Hesterberg",
+    "title": "Advances in importance sampling",
+    "year": "1988",
+    "venue": "Stanford University",
+    "formatted": "Tim C. Hesterberg. “Advances in importance sampling.” PhD thesis, Stanford University, 1988."
+  },
+  "41": {
+    "num": 41,
+    "key": "ref41",
+    "author": "Hado Van Hasselt",
+    "title": "Double Q-learning",
+    "year": "2010",
+    "venue": "Advances in Neural Information Processing Systems",
+    "formatted": "Hado Van Hasselt. “Double Q-learning.” In Advances in Neural Information Processing Systems, vol. 23, 2010."
+  },
+  "42": {
+    "num": 42,
+    "key": "ref42",
+    "author": "Hado Van Hasselt, Arthur Guez, and David Silver",
+    "title": "Deep reinforcement learning with double Q-learning",
+    "year": "2016",
+    "venue": "AAAI Conference on Artificial Intelligence",
+    "formatted": "Hado Van Hasselt, Arthur Guez, and David Silver. “Deep reinforcement learning with double Q-learning.” In AAAI Conference on Artificial Intelligence, vol. 30, 2016."
+  },
+  "43": {
+    "num": 43,
+    "key": "ref43",
+    "author": "Christoph Dann, Gerhard Neumann, and Jan Peters",
+    "title": "Policy evaluation with temporal differences: A survey and comparison",
+    "year": "2014",
+    "venue": "Journal of Machine Learning Research",
+    "formatted": "Christoph Dann, Gerhard Neumann, and Jan Peters. “Policy evaluation with temporal differences: A survey and comparison.” Journal of Machine Learning Research, vol. 15, pp. 809–883, 2014."
+  },
+  "44": {
+    "num": 44,
+    "key": "ref44",
+    "author": "Jesse Clifton and Eric Laber",
+    "title": "Q-learning: Theory and applications",
+    "year": "2020",
+    "venue": "Annual Review of Statistics and Its Application",
+    "formatted": "Jesse Clifton and Eric Laber. “Q-learning: Theory and applications.” Annual Review of Statistics and Its Application, vol. 7, pp. 279–301, 2020."
+  },
+  "45": {
+    "num": 45,
+    "key": "ref45",
+    "author": "Beakcheol Jang, Myungwon Kim, Gaspard Harerimana, and Jong Wook Kim",
+    "title": "Q-learning algorithms: A comprehensive classification and applications",
+    "year": "2019",
+    "venue": "IEEE Access",
+    "formatted": "Beakcheol Jang, Myungwon Kim, Gaspard Harerimana, and Jong Wook Kim. “Q-learning algorithms: A comprehensive classification and applications.” IEEE Access, vol. 7, pp. 133653–133667, 2019."
+  },
+  "46": {
+    "num": 46,
+    "key": "ref46",
+    "author": "Richard S. Sutton",
+    "title": "Learning to predict by the methods of temporal differences",
+    "year": "1988",
+    "venue": "Machine Learning",
+    "formatted": "Richard S. Sutton. “Learning to predict by the methods of temporal differences.” Machine Learning, vol. 3, no. 1, pp. 9–44, 1988."
+  },
+  "47": {
+    "num": 47,
+    "key": "ref47",
+    "author": "Gilbert Strang",
+    "title": "Linear algebra and its applications",
+    "year": "2006",
+    "venue": "Thomson, Brooks/Cole",
+    "formatted": "Gilbert Strang. Linear algebra and its applications. 4th ed., Thomson, Brooks/Cole, 2006."
+  },
+  "48": {
+    "num": 48,
+    "key": "ref48",
+    "author": "Carl D. Meyer and Ian Stewart",
+    "title": "Matrix analysis and applied linear algebra",
+    "year": "2023",
+    "venue": "SIAM",
+    "formatted": "Carl D. Meyer and Ian Stewart. Matrix analysis and applied linear algebra. SIAM, 2023."
+  },
+  "49": {
+    "num": 49,
+    "key": "ref49",
+    "author": "Mark Pinsky and Samuel Karlin",
+    "title": "An introduction to stochastic modeling",
+    "year": "2010",
+    "venue": "Academic Press",
+    "formatted": "Mark Pinsky and Samuel Karlin. An introduction to stochastic modeling. Academic Press, 2010."
+  },
+  "50": {
+    "num": 50,
+    "key": "ref50",
+    "author": "Michail G. Lagoudakis and Ronald Parr",
+    "title": "Least-squares policy iteration",
+    "year": "2003",
+    "venue": "The Journal of Machine Learning Research",
+    "formatted": "Michail G. Lagoudakis and Ronald Parr. “Least-squares policy iteration.” The Journal of Machine Learning Research, vol. 4, pp. 1107–1149, 2003."
+  },
+  "51": {
+    "num": 51,
+    "key": "ref51",
+    "author": "Rémi Munos",
+    "title": "Error bounds for approximate policy iteration",
+    "year": "2003",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Rémi Munos. “Error bounds for approximate policy iteration.” In International Conference on Machine Learning, vol. 3, pp. 560–567, 2003."
+  },
+  "52": {
+    "num": 52,
+    "key": "ref52",
+    "author": "Alborz Geramifard, Thomas J. Walsh, Stefanie Tellex, Girish Chowdhary, Nicholas Roy, and Jonathan P. How",
+    "title": "A tutorial on linear function approximators for dynamic programming and reinforcement learning",
+    "year": "2013",
+    "venue": "Foundations and Trends in Machine Learning",
+    "formatted": "Alborz Geramifard, Thomas J. Walsh, Stefanie Tellex, Girish Chowdhary, Nicholas Roy, and Jonathan P. How. “A tutorial on linear function approximators for dynamic programming and reinforcement learning.” Foundations and Trends in Machine Learning, vol. 6, no. 4, pp. 375–451, 2013."
+  },
+  "53": {
+    "num": 53,
+    "key": "ref53",
+    "author": "Bruno Scherrer",
+    "title": "Should one compute the temporal difference fix point or minimize the Bellman residual? The unified oblique projection view",
+    "year": "2010",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Bruno Scherrer. “Should one compute the temporal difference fix point or minimize the Bellman residual? The unified oblique projection view.” In International Conference on Machine Learning, 2010."
+  },
+  "54": {
+    "num": 54,
+    "key": "ref54",
+    "author": "Dimitri P. Bertsekas",
+    "title": "Dynamic programming and optimal control: Approximate dynamic programming",
+    "year": "2011",
+    "venue": "Athena Scientific",
+    "formatted": "Dimitri P. Bertsekas. Dynamic programming and optimal control: Approximate dynamic programming. Athena Scientific, 2011."
+  },
+  "55": {
+    "num": 55,
+    "key": "ref55",
+    "author": "Shoshana Abramovich, Graham Jameson, and Gordon Sinnamon",
+    "title": "Refining Jensen's inequality",
+    "year": "2004",
+    "venue": "Bulletin mathématique de la Société des Sciences Mathématiques de Roumanie",
+    "formatted": "Shoshana Abramovich, Graham Jameson, and Gordon Sinnamon. “Refining Jensen's inequality.” Bulletin mathématique de la Société des Sciences Mathématiques de Roumanie, pp. 3–14, 2004."
+  },
+  "56": {
+    "num": 56,
+    "key": "ref56",
+    "author": "Sever S. Dragomir",
+    "title": "Some reverses of the Jensen inequality with applications",
+    "year": "2013",
+    "venue": "Bulletin of the Australian Mathematical Society",
+    "formatted": "Sever S. Dragomir. “Some reverses of the Jensen inequality with applications.” Bulletin of the Australian Mathematical Society, vol. 87, no. 2, pp. 177–194, 2013."
+  },
+  "57": {
+    "num": 57,
+    "key": "ref57",
+    "author": "Steven J. Bradtke and Andrew G. Barto",
+    "title": "Linear least-squares algorithms for temporal difference learning",
+    "year": "1996",
+    "venue": "Machine Learning",
+    "formatted": "Steven J. Bradtke and Andrew G. Barto. “Linear least-squares algorithms for temporal difference learning.” Machine Learning, vol. 22, no. 1, pp. 33–57, 1996."
+  },
+  "58": {
+    "num": 58,
+    "key": "ref58",
+    "author": "Kenneth S. Miller",
+    "title": "On the inverse of the sum of matrices",
+    "year": "1981",
+    "venue": "Mathematics Magazine",
+    "formatted": "Kenneth S. Miller. “On the inverse of the sum of matrices.” Mathematics Magazine, vol. 54, no. 2, pp. 67–72, 1981."
+  },
+  "59": {
+    "num": 59,
+    "key": "ref59",
+    "author": "Syed A. U. Islam and Dennis S. Bernstein",
+    "title": "Recursive least squares for real-time implementation",
+    "year": "2019",
+    "venue": "IEEE Control Systems Magazine",
+    "formatted": "Syed A. U. Islam and Dennis S. Bernstein. “Recursive least squares for real-time implementation.” IEEE Control Systems Magazine, vol. 39, no. 3, pp. 82–85, 2019."
+  },
+  "60": {
+    "num": 60,
+    "key": "ref60",
+    "author": "Volodymyr Mnih, Koray Kavukcuoglu, David Silver, Alex Graves, Ioannis Antonoglou, Daan Wierstra, and Martin Riedmiller",
+    "title": "Playing Atari with deep reinforcement learning",
+    "year": "2013",
+    "venue": "",
+    "formatted": "Volodymyr Mnih, Koray Kavukcuoglu, David Silver, Alex Graves, Ioannis Antonoglou, Daan Wierstra, and Martin Riedmiller. “Playing Atari with deep reinforcement learning.” 2013."
+  },
+  "61": {
+    "num": 61,
+    "key": "ref61",
+    "author": "Jianqing Fan, Zhaoran Wang, Yao Xie, and Zhuoran Yang",
+    "title": "A theoretical analysis of deep Q-learning",
+    "year": "2020",
+    "venue": "Learning for Dynamics and Control",
+    "formatted": "Jianqing Fan, Zhaoran Wang, Yao Xie, and Zhuoran Yang. “A theoretical analysis of deep Q-learning.” In Learning for Dynamics and Control, pp. 486–489, 2020."
+  },
+  "62": {
+    "num": 62,
+    "key": "ref62",
+    "author": "Long-Ji Lin",
+    "title": "Reinforcement learning for robots using neural networks",
+    "year": "1992",
+    "venue": "Technical report",
+    "formatted": "Long-Ji Lin. “Reinforcement learning for robots using neural networks.” Technical report, 1992."
+  },
+  "63": {
+    "num": 63,
+    "key": "ref63",
+    "author": "John N. Tsitsiklis and Benjamin Van Roy",
+    "title": "An analysis of temporal-difference learning with function approximation",
+    "year": "1997",
+    "venue": "IEEE Transactions on Automatic Control",
+    "formatted": "John N. Tsitsiklis and Benjamin Van Roy. “An analysis of temporal-difference learning with function approximation.” IEEE Transactions on Automatic Control, vol. 42, no. 5, pp. 674–690, 1997."
+  },
+  "64": {
+    "num": 64,
+    "key": "ref64",
+    "author": "Richard S. Sutton, David McAllester, Satinder Singh, and Yishay Mansour",
+    "title": "Policy gradient methods for reinforcement learning with function approximation",
+    "year": "1999",
+    "venue": "Advances in Neural Information Processing Systems",
+    "formatted": "Richard S. Sutton, David McAllester, Satinder Singh, and Yishay Mansour. “Policy gradient methods for reinforcement learning with function approximation.” In Advances in Neural Information Processing Systems, vol. 12, 1999."
+  },
+  "65": {
+    "num": 65,
+    "key": "ref65",
+    "author": "Peter Marbach and John N. Tsitsiklis",
+    "title": "Simulation-based optimization of Markov reward processes",
+    "year": "2001",
+    "venue": "IEEE Transactions on Automatic Control",
+    "formatted": "Peter Marbach and John N. Tsitsiklis. “Simulation-based optimization of Markov reward processes.” IEEE Transactions on Automatic Control, vol. 46, no. 2, pp. 191–209, 2001."
+  },
+  "66": {
+    "num": 66,
+    "key": "ref66",
+    "author": "Jonathan Baxter and Peter L. Bartlett",
+    "title": "Infinite-horizon policy-gradient estimation",
+    "year": "2001",
+    "venue": "Journal of Artificial Intelligence Research",
+    "formatted": "Jonathan Baxter and Peter L. Bartlett. “Infinite-horizon policy-gradient estimation.” Journal of Artificial Intelligence Research, vol. 15, pp. 319–350, 2001."
+  },
+  "67": {
+    "num": 67,
+    "key": "ref67",
+    "author": "Xi-Ren Cao",
+    "title": "A basic formula for online policy gradient algorithms",
+    "year": "2005",
+    "venue": "IEEE Transactions on Automatic Control",
+    "formatted": "Xi-Ren Cao. “A basic formula for online policy gradient algorithms.” IEEE Transactions on Automatic Control, vol. 50, no. 5, pp. 696–699, 2005."
+  },
+  "68": {
+    "num": 68,
+    "key": "ref68",
+    "author": "Ronald J. Williams",
+    "title": "Simple statistical gradient-following algorithms for connectionist reinforcement learning",
+    "year": "1992",
+    "venue": "Machine Learning",
+    "formatted": "Ronald J. Williams. “Simple statistical gradient-following algorithms for connectionist reinforcement learning.” Machine Learning, vol. 8, no. 3, pp. 229–256, 1992."
+  },
+  "69": {
+    "num": 69,
+    "key": "ref69",
+    "author": "Jan Peters and Stefan Schaal",
+    "title": "Reinforcement learning of motor skills with policy gradients",
+    "year": "2008",
+    "venue": "Neural Networks",
+    "formatted": "Jan Peters and Stefan Schaal. “Reinforcement learning of motor skills with policy gradients.” Neural Networks, vol. 21, no. 4, pp. 682–697, 2008."
+  },
+  "70": {
+    "num": 70,
+    "key": "ref70",
+    "author": "Evan Greensmith, Peter L. Bartlett, and Jonathan Baxter",
+    "title": "Variance reduction techniques for gradient estimates in reinforcement learning",
+    "year": "2004",
+    "venue": "Journal of Machine Learning Research",
+    "formatted": "Evan Greensmith, Peter L. Bartlett, and Jonathan Baxter. “Variance reduction techniques for gradient estimates in reinforcement learning.” Journal of Machine Learning Research, vol. 5, no. 9, 2004."
+  },
+  "71": {
+    "num": 71,
+    "key": "ref71",
+    "author": "Volodymyr Mnih, Adrià Puigdomènech Badia, Mehdi Mirza, Alex Graves, Timothy Lillicrap, Tim Harley, David Silver, and Koray Kavukcuoglu",
+    "title": "Asynchronous methods for deep reinforcement learning",
+    "year": "2016",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Volodymyr Mnih, Adrià Puigdomènech Badia, Mehdi Mirza, Alex Graves, Timothy Lillicrap, Tim Harley, David Silver, and Koray Kavukcuoglu. “Asynchronous methods for deep reinforcement learning.” In International Conference on Machine Learning, pp. 1928–1937, 2016."
+  },
+  "72": {
+    "num": 72,
+    "key": "ref72",
+    "author": "Mohammad Babaeizadeh, Iuri Frosio, Stephen Tyree, Jason Clemons, and Jan Kautz",
+    "title": "Reinforcement learning through asynchronous advantage actor-critic on a GPU",
+    "year": "2016",
+    "venue": "",
+    "formatted": "Mohammad Babaeizadeh, Iuri Frosio, Stephen Tyree, Jason Clemons, and Jan Kautz. “Reinforcement learning through asynchronous advantage actor-critic on a GPU.” 2016."
+  },
+  "73": {
+    "num": 73,
+    "key": "ref73",
+    "author": "Thomas Degris, Martha White, and Richard S. Sutton",
+    "title": "Off-policy actor-critic",
+    "year": "2012",
+    "venue": "",
+    "formatted": "Thomas Degris, Martha White, and Richard S. Sutton. “Off-policy actor-critic.” 2012."
+  },
+  "74": {
+    "num": 74,
+    "key": "ref74",
+    "author": "David Silver, Guy Lever, Nicolas Heess, Thomas Degris, Daan Wierstra, and Martin Riedmiller",
+    "title": "Deterministic policy gradient algorithms",
+    "year": "2014",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "David Silver, Guy Lever, Nicolas Heess, Thomas Degris, Daan Wierstra, and Martin Riedmiller. “Deterministic policy gradient algorithms.” In International Conference on Machine Learning, pp. 387–395, 2014."
+  },
+  "75": {
+    "num": 75,
+    "key": "ref75",
+    "author": "Timothy P. Lillicrap, Jonathan J. Hunt, Alexander Pritzel, Nicolas Heess, Tom Erez, Yuval Tassa, David Silver, and Daan Wierstra",
+    "title": "Continuous control with deep reinforcement learning",
+    "year": "2015",
+    "venue": "",
+    "formatted": "Timothy P. Lillicrap, Jonathan J. Hunt, Alexander Pritzel, Nicolas Heess, Tom Erez, Yuval Tassa, David Silver, and Daan Wierstra. “Continuous control with deep reinforcement learning.” 2015."
+  },
+  "76": {
+    "num": 76,
+    "key": "ref76",
+    "author": "Tuomas Haarnoja, Aurick Zhou, Pieter Abbeel, and Sergey Levine",
+    "title": "Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor",
+    "year": "2018",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Tuomas Haarnoja, Aurick Zhou, Pieter Abbeel, and Sergey Levine. “Soft actor-critic: Off-policy maximum entropy deep reinforcement learning with a stochastic actor.” In International Conference on Machine Learning, pp. 1861–1870, 2018."
+  },
+  "77": {
+    "num": 77,
+    "key": "ref77",
+    "author": "Tuomas Haarnoja, Aurick Zhou, Kristian Hartikainen, George Tucker, Sehoon Ha, Jie Tan, Vikash Kumar, Henry Zhu, Abhishek Gupta, and Pieter Abbeel",
+    "title": "Soft actor-critic algorithms and applications",
+    "year": "2018",
+    "venue": "",
+    "formatted": "Tuomas Haarnoja, Aurick Zhou, Kristian Hartikainen, George Tucker, Sehoon Ha, Jie Tan, Vikash Kumar, Henry Zhu, Abhishek Gupta, and Pieter Abbeel. “Soft actor-critic algorithms and applications.” 2018."
+  },
+  "78": {
+    "num": 78,
+    "key": "ref78",
+    "author": "John Schulman, Sergey Levine, Pieter Abbeel, Michael Jordan, and Philipp Moritz",
+    "title": "Trust region policy optimization",
+    "year": "2015",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "John Schulman, Sergey Levine, Pieter Abbeel, Michael Jordan, and Philipp Moritz. “Trust region policy optimization.” In International Conference on Machine Learning, pp. 1889–1897, 2015."
+  },
+  "79": {
+    "num": 79,
+    "key": "ref79",
+    "author": "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov",
+    "title": "Proximal policy optimization algorithms",
+    "year": "2017",
+    "venue": "",
+    "formatted": "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov. “Proximal policy optimization algorithms.” 2017."
+  },
+  "80": {
+    "num": 80,
+    "key": "ref80",
+    "author": "Scott Fujimoto, Herke Hoof, and David Meger",
+    "title": "Addressing function approximation error in actor-critic methods",
+    "year": "2018",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Scott Fujimoto, Herke Hoof, and David Meger. “Addressing function approximation error in actor-critic methods.” In International Conference on Machine Learning, pp. 1587–1596, 2018."
+  },
+  "81": {
+    "num": 81,
+    "key": "ref81",
+    "author": "Jakob Foerster, Gregory Farquhar, Triantafyllos Afouras, Nantas Nardelli, and Shimon Whiteson",
+    "title": "Counterfactual multi-agent policy gradients",
+    "year": "2018",
+    "venue": "AAAI Conference on Artificial Intelligence",
+    "formatted": "Jakob Foerster, Gregory Farquhar, Triantafyllos Afouras, Nantas Nardelli, and Shimon Whiteson. “Counterfactual multi-agent policy gradients.” In AAAI Conference on Artificial Intelligence, vol. 32, 2018."
+  },
+  "82": {
+    "num": 82,
+    "key": "ref82",
+    "author": "Ryan Lowe, Yi Wu, Aviv Tamar, Jean Harb, Pieter Abbeel, and Igor Mordatch",
+    "title": "Multi-agent actor-critic for mixed cooperative-competitive environments",
+    "year": "2017",
+    "venue": "Advances in Neural Information Processing Systems",
+    "formatted": "Ryan Lowe, Yi Wu, Aviv Tamar, Jean Harb, Pieter Abbeel, and Igor Mordatch. “Multi-agent actor-critic for mixed cooperative-competitive environments.” In Advances in Neural Information Processing Systems, vol. 30, 2017."
+  },
+  "83": {
+    "num": 83,
+    "key": "ref83",
+    "author": "Yaodong Yang, Rui Luo, Minne Li, Ming Zhou, Weinan Zhang, and Jun Wang",
+    "title": "Mean field multi-agent reinforcement learning",
+    "year": "2018",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Yaodong Yang, Rui Luo, Minne Li, Ming Zhou, Weinan Zhang, and Jun Wang. “Mean field multi-agent reinforcement learning.” In International Conference on Machine Learning, pp. 5571–5580, 2018."
+  },
+  "84": {
+    "num": 84,
+    "key": "ref84",
+    "author": "Oriol Vinyals, Igor Babuschkin, Wojciech M. Czarnecki, Michaël Mathieu, Andrew Dudzik, Junyoung Chung, David H. Choi, Richard Powell, Timo Ewalds, Petko Georgiev, and others",
+    "title": "Grandmaster level in StarCraft II using multi-agent reinforcement learning",
+    "year": "2019",
+    "venue": "Nature",
+    "formatted": "Oriol Vinyals, Igor Babuschkin, Wojciech M. Czarnecki, Michaël Mathieu, Andrew Dudzik, Junyoung Chung, David H. Choi, Richard Powell, Timo Ewalds, Petko Georgiev, and others. “Grandmaster level in StarCraft II using multi-agent reinforcement learning.” Nature, vol. 575, no. 7782, pp. 350–354, 2019."
+  },
+  "85": {
+    "num": 85,
+    "key": "ref85",
+    "author": "Yaodong Yang and Jun Wang",
+    "title": "An overview of multi-agent reinforcement learning from game theoretical perspective",
+    "year": "2020",
+    "venue": "",
+    "formatted": "Yaodong Yang and Jun Wang. “An overview of multi-agent reinforcement learning from game theoretical perspective.” 2020."
+  },
+  "86": {
+    "num": 86,
+    "key": "ref86",
+    "author": "Sergey Levine and Vladlen Koltun",
+    "title": "Guided policy search",
+    "year": "2013",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Sergey Levine and Vladlen Koltun. “Guided policy search.” In International Conference on Machine Learning, pp. 1–9, 2013."
+  },
+  "87": {
+    "num": 87,
+    "key": "ref87",
+    "author": "Michael Janner, Justin Fu, Marvin Zhang, and Sergey Levine",
+    "title": "When to trust your model: Model-based policy optimization",
+    "year": "2019",
+    "venue": "Advances in Neural Information Processing Systems",
+    "formatted": "Michael Janner, Justin Fu, Marvin Zhang, and Sergey Levine. “When to trust your model: Model-based policy optimization.” In Advances in Neural Information Processing Systems, vol. 32, 2019."
+  },
+  "88": {
+    "num": 88,
+    "key": "ref88",
+    "author": "Marc G. Bellemare, Will Dabney, and Rémi Munos",
+    "title": "A distributional perspective on reinforcement learning",
+    "year": "2017",
+    "venue": "International Conference on Machine Learning",
+    "formatted": "Marc G. Bellemare, Will Dabney, and Rémi Munos. “A distributional perspective on reinforcement learning.” In International Conference on Machine Learning, pp. 449–458, 2017."
+  },
+  "89": {
+    "num": 89,
+    "key": "ref89",
+    "author": "Marc G. Bellemare, Will Dabney, and Mark Rowland",
+    "title": "Distributional reinforcement learning",
+    "year": "2023",
+    "venue": "MIT Press",
+    "formatted": "Marc G. Bellemare, Will Dabney, and Mark Rowland. Distributional reinforcement learning. MIT Press, 2023."
+  },
+  "90": {
+    "num": 90,
+    "key": "ref90",
+    "author": "Huaguang Zhang, Derong Liu, Yanhong Luo, and Ding Wang",
+    "title": "Adaptive dynamic programming for control: algorithms and stability",
+    "year": "2012",
+    "venue": "Springer Science & Business Media",
+    "formatted": "Huaguang Zhang, Derong Liu, Yanhong Luo, and Ding Wang. Adaptive dynamic programming for control: algorithms and stability. Springer Science & Business Media, 2012."
+  },
+  "91": {
+    "num": 91,
+    "key": "ref91",
+    "author": "Frank L. Lewis, Draguna Vrabie, and Kyriakos G. Vamvoudakis",
+    "title": "Reinforcement learning and feedback control: Using natural decision methods to design optimal adaptive controllers",
+    "year": "2012",
+    "venue": "IEEE Control Systems Magazine",
+    "formatted": "Frank L. Lewis, Draguna Vrabie, and Kyriakos G. Vamvoudakis. “Reinforcement learning and feedback control: Using natural decision methods to design optimal adaptive controllers.” IEEE Control Systems Magazine, vol. 32, no. 6, pp. 76–105, 2012."
+  },
+  "92": {
+    "num": 92,
+    "key": "ref92",
+    "author": "Frank L. Lewis and Derong Liu",
+    "title": "Reinforcement learning and approximate dynamic programming for feedback control",
+    "year": "2013",
+    "venue": "John Wiley & Sons",
+    "formatted": "Frank L. Lewis and Derong Liu. Reinforcement learning and approximate dynamic programming for feedback control. John Wiley & Sons, 2013."
+  },
+  "93": {
+    "num": 93,
+    "key": "ref93",
+    "author": "Zhong-Ping Jiang, Tao Bian, and Weinan Gao",
+    "title": "Learning-based control: A tutorial and some recent results",
+    "year": "2020",
+    "venue": "Foundations and Trends in Systems and Control",
+    "formatted": "Zhong-Ping Jiang, Tao Bian, and Weinan Gao. “Learning-based control: A tutorial and some recent results.” Foundations and Trends in Systems and Control, vol. 8, no. 3, pp. 176–284, 2020."
+  },
+  "94": {
+    "num": 94,
+    "key": "ref94",
+    "author": "Sean Meyn",
+    "title": "Control systems and reinforcement learning",
+    "year": "2022",
+    "venue": "Cambridge University Press",
+    "formatted": "Sean Meyn. Control systems and reinforcement learning. Cambridge University Press, 2022."
+  },
+  "95": {
+    "num": 95,
+    "key": "ref95",
+    "author": "Shengbo Eben Li",
+    "title": "Reinforcement learning for sequential decision and optimal control",
+    "year": "2023",
+    "venue": "Springer",
+    "formatted": "Shengbo Eben Li. Reinforcement learning for sequential decision and optimal control. Springer, 2023."
+  },
+  "96": {
+    "num": 96,
+    "key": "ref96",
+    "author": "Jeffrey S. Rosenthal",
+    "title": "First look at rigorous probability theory",
+    "year": "2006",
+    "venue": "World Scientific Publishing Company",
+    "formatted": "Jeffrey S. Rosenthal. First look at rigorous probability theory. 2nd ed., World Scientific Publishing Company, 2006."
+  },
+  "97": {
+    "num": 97,
+    "key": "ref97",
+    "author": "David Pollard",
+    "title": "A user's guide to measure theoretic probability",
+    "year": "2002",
+    "venue": "Cambridge University Press",
+    "formatted": "David Pollard. A user's guide to measure theoretic probability. Cambridge University Press, 2002."
+  },
+  "98": {
+    "num": 98,
+    "key": "ref98",
+    "author": "Peter J. Spreij",
+    "title": "Measure theoretic probability",
+    "year": "2012",
+    "venue": "UvA Course Notes",
+    "formatted": "Peter J. Spreij. “Measure theoretic probability.” UvA Course Notes, 2012."
+  },
+  "99": {
+    "num": 99,
+    "key": "ref99",
+    "author": "Robert G. Bartle",
+    "title": "The elements of integration and Lebesgue measure",
+    "year": "2014",
+    "venue": "John Wiley & Sons",
+    "formatted": "Robert G. Bartle. The elements of integration and Lebesgue measure. John Wiley & Sons, 2014."
+  },
+  "100": {
+    "num": 100,
+    "key": "ref100",
+    "author": "Marco Taboga",
+    "title": "Lectures on probability theory and mathematical statistics",
+    "year": "2012",
+    "venue": "CreateSpace Independent Publishing Platform",
+    "formatted": "Marco Taboga. Lectures on probability theory and mathematical statistics. 2nd ed., CreateSpace Independent Publishing Platform, 2012."
+  },
+  "101": {
+    "num": 101,
+    "key": "ref101",
+    "author": "Tom Kennedy",
+    "title": "Theory of probability",
+    "year": "2007",
+    "venue": "Lecture notes",
+    "formatted": "Tom Kennedy. “Theory of probability.” Lecture notes, 2007."
+  },
+  "102": {
+    "num": 102,
+    "key": "ref102",
+    "author": "Aad W. Van der Vaart",
+    "title": "Asymptotic statistics",
+    "year": "2000",
+    "venue": "Cambridge University Press",
+    "formatted": "Aad W. Van der Vaart. Asymptotic statistics. Cambridge University Press, 2000."
+  },
+  "103": {
+    "num": 103,
+    "key": "ref103",
+    "author": "Léon Bottou",
+    "title": "Online learning and stochastic approximations",
+    "year": "1998",
+    "venue": "Online Learning in Neural Networks",
+    "formatted": "Léon Bottou. “Online learning and stochastic approximations.” Online Learning in Neural Networks, vol. 17, no. 9, pp. 142, 1998."
+  },
+  "104": {
+    "num": 104,
+    "key": "ref104",
+    "author": "David Williams",
+    "title": "Probability with martingales",
+    "year": "1991",
+    "venue": "Cambridge University Press",
+    "formatted": "David Williams. Probability with martingales. Cambridge University Press, 1991."
+  },
+  "105": {
+    "num": 105,
+    "key": "ref105",
+    "author": "Michel Métivier",
+    "title": "Semimartingales: A course on stochastic processes",
+    "year": "1982",
+    "venue": "Walter de Gruyter",
+    "formatted": "Michel Métivier. Semimartingales: A course on stochastic processes. Walter de Gruyter, 1982."
+  },
+  "106": {
+    "num": 106,
+    "key": "ref106",
+    "author": "Stephen Boyd and Lieven Vandenberghe",
+    "title": "Convex optimization",
+    "year": "2004",
+    "venue": "Cambridge University Press",
+    "formatted": "Stephen Boyd and Lieven Vandenberghe. Convex optimization. Cambridge University Press, 2004."
+  },
+  "107": {
+    "num": 107,
+    "key": "ref107",
+    "author": "Sébastien Bubeck and others",
+    "title": "Convex optimization: Algorithms and complexity",
+    "year": "2015",
+    "venue": "Foundations and Trends in Machine Learning",
+    "formatted": "Sébastien Bubeck and others. “Convex optimization: Algorithms and complexity.” Foundations and Trends in Machine Learning, vol. 8, no. 3-4, pp. 231–357, 2015."
+  },
+  "108": {
+    "num": 108,
+    "key": "ref108",
+    "author": "Alexander Jung",
+    "title": "A fixed-point of view on gradient methods for big data",
+    "year": "2017",
+    "venue": "Frontiers in Applied Mathematics and Statistics",
+    "formatted": "Alexander Jung. “A fixed-point of view on gradient methods for big data.” Frontiers in Applied Mathematics and Statistics, vol. 3, pp. 18, 2017."
+  }
+}

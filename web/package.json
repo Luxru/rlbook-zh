@@ -1,0 +1,23 @@
+{
+  "name": "rlbook-zh-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "《强化学习的数学原理》中文 LaTeX 重排版网页阅读器（VitePress + Vue 3 + 本地批注）",
+  "scripts": {
+    "convert:figs": "python3 scripts/convert_figs.py",
+    "convert:tex": "python3 scripts/tex2vitepress.py",
+    "sync": "npm run convert:figs && npm run convert:tex",
+    "dev": "vitepress dev src",
+    "build": "vitepress build src",
+    "preview": "vitepress preview src"
+  },
+  "dependencies": {
+    "katex": "^0.16.21",
+    "web-highlighter": "^0.8.0"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.13"
+  }
+}

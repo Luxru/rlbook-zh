@@ -1,0 +1,1802 @@
+/* ==========================================================================
+   《强化学习的数学原理》学术讲义风格主题
+   灵感与配色对齐：中文衬线学术排版 + 深藏青蓝标题 + 暖棕小结框 / 草绿算法框 / 靛蓝重点进阶框 + 三线表
+   ========================================================================== */
+
+:root {
+  --book-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --book-font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  --book-font-size: 17px;
+
+  /* Academic palette (Light / Paper White) */
+  --book-heading-color: #1a2b7a;
+  --book-link-color: #23479a;
+  --book-ink: #1e2229;
+  --book-ink-muted: #566070;
+  --book-paper: #ffffff;
+  --book-surface: #f7f8fb;
+
+  /* Box 1: Warm Amber-Brown Summary Box (Screenshot 1) */
+  --summary-accent: #9c632b;
+  --summary-bg: #fdf9f2;
+  --summary-border: #a56a30;
+
+  /* Box 2: Forest Green Algorithm Box (Screenshots 2 & 3) */
+  --algo-accent: #4b9632;
+  --algo-bg: #fafdf8;
+  --algo-border: #559e3c;
+
+  /* Box 3: Cobalt Indigo Theorem / Key Result Box (Screenshot 4) */
+  --thm-border: #3a4aa8;
+  --thm-bg: #f3f5fc;
+  --thm-title: #1e2d7d;
+
+  /* Definition (Muted Teal-Green) */
+  --def-accent: #2c7a6b;
+  --def-bg: #f3faf8;
+  --def-border: #c5e3dc;
+
+  /* Lemma (Muted Steel Blue) */
+  --lem-accent: #446d8c;
+  --lem-bg: #f4f8fb;
+  --lem-border: #cadbe8;
+
+  /* Example / Remark (Warm Ochre-Tan, echoes Summary) */
+  --ex-accent: #a66d38;
+  --ex-bg: #fdfaf4;
+  --ex-border: #e7d5be;
+
+  /* Advanced / Box Derivation (Subtle Academic Cool Gray — avoids clashing with nested theorems) */
+  --adv-border: #c4ccda;
+  --adv-bg: #f5f6f9;
+  --adv-title: #3c4659;
+
+  /* Q&A subtle warm header */
+  --qa-head-bg: #fbf8f3;
+
+  /* Table rules (booktabs) */
+  --table-rule-heavy: #22262e;
+  --table-rule-light: #7c8494;
+
+  /* VitePress brand overrides */
+  --vp-c-brand-1: #1f3a93;
+  --vp-c-brand-2: #2c4cb5;
+  --vp-c-brand-3: #1a2b7a;
+  --vp-c-brand-soft: rgba(26, 43, 122, 0.1);
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+/* Sepia / 护眼纸张主题 */
+html.theme-sepia {
+  --vp-c-bg: #f6f0e4;
+  --vp-c-bg-alt: #efe7d7;
+  --vp-c-bg-elv: #f9f4ea;
+  --vp-c-bg-soft: #ede4d2;
+  --vp-c-divider: #dfd5c2;
+  --book-paper: #f6f0e4;
+  --book-surface: #eee6d6;
+  --book-ink: #2c241b;
+  --book-ink-muted: #655948;
+  --book-heading-color: #1c316e;
+  --summary-bg: #f7efe0;
+  --algo-bg: #f2f5ea;
+  --thm-bg: #edf0f7;
+  --def-bg: #ecf4ef;
+  --lem-bg: #edf2f4;
+  --ex-bg: #f5ede0;
+  --adv-bg: #eee8db;
+  --adv-border: #cfc5b1;
+  --qa-head-bg: #f3eadb;
+}
+
+/* Dark / 夜间模式 */
+html.dark {
+  --book-heading-color: #93a8ff;
+  --book-link-color: #82a4ff;
+  --book-ink: #e4e7ee;
+  --book-ink-muted: #9ca5b7;
+  --book-paper: #16181e;
+  --book-surface: #1e222b;
+
+  --summary-accent: #a66c33;
+  --summary-bg: rgba(166, 108, 51, 0.12);
+  --summary-border: #9a6634;
+
+  --algo-accent: #3f8229;
+  --algo-bg: rgba(75, 150, 50, 0.1);
+  --algo-border: #4e8c3a;
+
+  --thm-border: #5c72db;
+  --thm-bg: rgba(74, 96, 196, 0.13);
+  --thm-title: #a8b8ff;
+
+  --def-accent: #4db39e;
+  --def-bg: rgba(44, 122, 107, 0.13);
+  --def-border: rgba(77, 179, 158, 0.3);
+
+  --lem-accent: #6ea3c7;
+  --lem-bg: rgba(68, 109, 140, 0.13);
+  --lem-border: rgba(110, 163, 199, 0.3);
+
+  --ex-accent: #cf965b;
+  --ex-bg: rgba(166, 109, 56, 0.11);
+  --ex-border: rgba(207, 150, 91, 0.28);
+
+  --adv-border: rgba(160, 172, 194, 0.26);
+  --adv-bg: rgba(148, 163, 184, 0.08);
+  --adv-title: #cbd5e1;
+
+  --qa-head-bg: rgba(166, 109, 56, 0.08);
+
+  --table-rule-heavy: #cbd2e0;
+  --table-rule-light: #697388;
+
+  --vp-c-brand-1: #8ba4ff;
+  --vp-c-brand-2: #a5b8ff;
+}
+
+/* ==========================================================================
+   Reading progress bar
+   ========================================================================== */
+.reader-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--book-heading-color), var(--algo-accent));
+  z-index: 999;
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Main Academic Typography (.vp-doc)
+   ========================================================================== */
+.VPDoc .content-container {
+  max-width: 780px !important;
+}
+
+.vp-doc {
+  font-family: var(--book-font-serif);
+  font-size: var(--book-font-size);
+  line-height: 1.88;
+  color: var(--book-ink);
+  letter-spacing: 0.012em;
+  text-rendering: optimizeLegibility;
+}
+
+.vp-doc p {
+  margin: 0.95em 0;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  line-height: 1.88;
+}
+
+.vp-doc h1 {
+  font-family: var(--book-font-serif);
+  color: var(--book-heading-color);
+  font-weight: 700;
+  font-size: 1.82em;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  padding-bottom: 0.55em;
+  margin-bottom: 1.2em;
+  border-bottom: 1.5px solid var(--vp-c-divider);
+}
+
+.vp-doc h2 {
+  font-family: var(--book-font-serif);
+  color: var(--book-heading-color);
+  font-weight: 700;
+  font-size: 1.35em;
+  line-height: 1.4;
+  margin-top: 2.1em;
+  margin-bottom: 0.75em;
+  padding-top: 0.8em;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc h3 {
+  font-family: var(--book-font-serif);
+  color: var(--book-heading-color);
+  font-weight: 700;
+  font-size: 1.12em;
+  line-height: 1.45;
+  margin-top: 1.55em;
+  margin-bottom: 0.55em;
+}
+
+.vp-doc a {
+  color: var(--book-link-color);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(35, 71, 154, 0.35);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.vp-doc a:hover {
+  border-bottom-style: solid;
+  border-bottom-color: var(--book-link-color);
+}
+
+.vp-doc .term {
+  font-family: var(--book-font-kai);
+  font-weight: 600;
+  color: var(--book-heading-color);
+  scroll-margin-top: 96px;
+}
+
+.vp-doc .term:target {
+  background: rgba(253, 224, 71, 0.45);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+.vp-doc strong {
+  font-weight: 700;
+  color: var(--book-ink);
+}
+
+/* Lists */
+.vp-doc .book-list {
+  margin: 0.75em 0 1em;
+  padding-left: 1.65em;
+}
+
+.vp-doc .book-list > li {
+  margin: 0.45em 0;
+  line-height: 1.82;
+}
+
+.vp-doc .book-list > li > p:first-child {
+  margin-top: 0;
+}
+
+.vp-doc .book-list > li > p:last-child {
+  margin-bottom: 0;
+}
+
+.vp-doc ol.list-alpha {
+  list-style-type: lower-alpha;
+}
+
+.vp-doc ol.list-alpha > li::marker {
+  font-weight: 600;
+}
+
+.vp-doc ol.list-plain {
+  list-style-type: none;
+  padding-left: 1.1em;
+}
+
+.vp-doc ul.list-diamond {
+  list-style-type: "◇  ";
+}
+
+.vp-doc ul.list-dash {
+  list-style-type: "–  ";
+}
+
+.book-signature {
+  text-align: right;
+  margin-top: 2em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* ==========================================================================
+   KaTeX Equations & Mobile Horizontal Scroll
+   ========================================================================== */
+.eq-anchor {
+  display: block;
+  position: relative;
+  top: -84px;
+  visibility: hidden;
+  height: 0;
+}
+
+.eq-block {
+  margin: 1.05em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.2em 0.1em;
+  max-width: 100%;
+}
+
+.katex-block {
+  width: 100%;
+}
+
+.katex-block > .katex-display {
+  margin: 0.25em 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15em 0;
+}
+
+.vp-doc .katex {
+  font-size: 1.04em;
+  color: var(--book-ink);
+}
+
+.vp-doc .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.vp-doc .katex .tag {
+  color: var(--book-ink-muted);
+  font-size: 0.92em;
+}
+
+.box-header .katex {
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Three Signature Callout Boxes (Exact Match to Screenshots 1–4)
+   ========================================================================== */
+.book-box {
+  margin: 1.4em 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.box-header {
+  padding: 0.52em 1.05em;
+  color: #ffffff;
+  font-family: var(--book-font-serif);
+  font-weight: 700;
+  font-size: 0.96em;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.box-header p,
+.theorem-title p,
+.proof-title p,
+.qa-q-text p,
+.academic-table-caption p,
+.book-figure-caption p {
+  display: inline;
+  margin: 0;
+  text-align: inherit;
+}
+
+.box-header .katex {
+  color: #ffffff !important;
+}
+
+.box-body {
+  padding: 0.9em 1.15em;
+}
+
+.box-body > :first-child {
+  margin-top: 0;
+}
+
+.box-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* 1. Summary Box (Warm Amber-Brown — Screenshot 1) */
+.summary-box {
+  border: 1.25px solid var(--summary-border);
+  background: var(--summary-bg);
+}
+
+.summary-header {
+  background: var(--summary-accent);
+}
+
+/* 2. Algorithm Box (Forest Green — Screenshots 2 & 3) */
+.algo-box {
+  border: 1.25px solid var(--algo-border);
+  background: var(--algo-bg);
+  scroll-margin-top: 84px;
+}
+
+.algo-header {
+  background: var(--algo-accent);
+}
+
+.algo-body {
+  font-size: 0.96em;
+}
+
+/* 3. Advanced / Box Derivation (Subtle Academic Gray — matches original book's gray Box) */
+.adv-box {
+  border: 1px solid var(--adv-border);
+  background: var(--adv-bg);
+  border-radius: 9px;
+  padding: 0.95em 1.2em;
+  scroll-margin-top: 84px;
+}
+
+.adv-title {
+  font-weight: 700;
+  color: var(--adv-title);
+  margin-bottom: 0.55em;
+}
+
+.adv-title p {
+  display: inline;
+  margin: 0;
+}
+
+.adv-body > :first-child {
+  margin-top: 0;
+}
+
+.adv-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* 4. Theorem / Proposition / Corollary (Cobalt Indigo Rounded Frame — Screenshot 4) */
+.theorem-box {
+  border: 1.4px solid var(--thm-border);
+  background: var(--thm-bg);
+  border-radius: 10px;
+  padding: 0.92em 1.2em;
+  scroll-margin-top: 84px;
+}
+
+.theorem-title {
+  font-weight: 700;
+  color: var(--thm-title);
+  margin-bottom: 0.45em;
+  font-size: 1.02em;
+}
+
+/* Definition: Muted Teal-Green */
+.theorem-box.kind-definition {
+  border: 1px solid var(--def-border);
+  border-left: 4px solid var(--def-accent);
+  background: var(--def-bg);
+  border-radius: 7px;
+}
+.theorem-box.kind-definition .theorem-title {
+  color: var(--def-accent);
+}
+
+/* Lemma: Muted Steel Blue */
+.theorem-box.kind-lemma {
+  border: 1px solid var(--lem-border);
+  border-left: 4px solid var(--lem-accent);
+  background: var(--lem-bg);
+  border-radius: 7px;
+}
+.theorem-box.kind-lemma .theorem-title {
+  color: var(--lem-accent);
+}
+
+/* Example & Remark: Warm Ochre-Tan */
+.theorem-box.kind-example,
+.theorem-box.kind-remark {
+  border: 1px solid var(--ex-border);
+  border-left: 4px solid var(--ex-accent);
+  background: var(--ex-bg);
+  border-radius: 7px;
+}
+.theorem-box.kind-example .theorem-title,
+.theorem-box.kind-remark .theorem-title {
+  color: var(--ex-accent);
+}
+
+.theorem-body > :first-child {
+  margin-top: 0;
+}
+
+.theorem-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Proof Box */
+.proof-box {
+  margin: 1.05em 0 1.3em;
+  padding: 0.65em 1.05em;
+  border-left: 2.5px solid var(--vp-c-divider);
+  background: transparent;
+}
+
+.proof-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.45em;
+}
+
+.proof-title {
+  font-weight: 700;
+  color: var(--book-heading-color);
+  font-size: 0.96em;
+}
+
+.proof-toggle {
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--vp-c-divider);
+  color: var(--book-ink-muted);
+  background: var(--book-surface);
+  cursor: pointer;
+}
+
+.proof-toggle:hover {
+  color: var(--book-heading-color);
+  border-color: var(--book-heading-color);
+}
+
+.proof-body {
+  position: relative;
+  font-size: 0.97em;
+}
+
+.proof-body > :first-child {
+  margin-top: 0;
+}
+
+.proof-qed {
+  display: block;
+  text-align: right;
+  font-size: 0.9em;
+  color: var(--book-ink-muted);
+  margin-top: -0.4em;
+}
+
+/* ==========================================================================
+   Q&A Cards (Calm, Low-Contrast Academic Self-Check Style)
+   ========================================================================== */
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72em;
+  margin: 1em 0 1.6em;
+}
+
+.qa-card {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--book-paper);
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.qa-card.is-open {
+  border-color: var(--adv-border);
+}
+
+.qa-question {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7em;
+  padding: 0.78em 1em;
+  background: transparent;
+  cursor: pointer;
+  user-select: text;
+  transition: background-color 0.15s;
+}
+
+.qa-question:hover {
+  background: var(--book-surface);
+}
+
+.qa-card.is-open .qa-question {
+  background: var(--book-surface);
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.qa-badge {
+  flex-shrink: 0;
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--book-ink-muted);
+  background: var(--book-surface);
+  border: 1px solid var(--vp-c-divider);
+  padding: 1px 8px;
+  border-radius: 5px;
+  margin-top: 3px;
+}
+
+.qa-card.is-open .qa-badge {
+  background: var(--book-paper);
+}
+
+.qa-q-text {
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.68;
+  color: var(--book-ink);
+}
+
+.qa-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  color: var(--book-ink-muted);
+  padding: 3px 4px;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.qa-chevron {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.qa-answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7em;
+  padding: 0.85em 1.05em;
+  background: var(--book-paper);
+}
+
+.qa-ans-badge {
+  flex-shrink: 0;
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--book-ink-muted);
+  padding: 2px 7px;
+  margin-top: 3px;
+}
+
+.qa-a-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--book-ink);
+}
+
+.qa-a-text > :first-child {
+  margin-top: 0;
+}
+
+.qa-a-text > :last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Academic Three-Line Tables (booktabs — Screenshot 4)
+   ========================================================================== */
+.academic-table-wrap {
+  margin: 1.5em 0;
+  scroll-margin-top: 84px;
+}
+
+.academic-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.academic-table-scroll table {
+  display: table !important;
+  width: auto !important;
+  min-width: 60%;
+  max-width: 100%;
+  margin: 0 auto !important;
+  border-collapse: collapse;
+  border-top: 2px solid var(--table-rule-heavy);
+  border-bottom: 2px solid var(--table-rule-heavy);
+  font-size: 0.92em;
+  line-height: 1.6;
+}
+
+.academic-table-scroll tr {
+  background: transparent !important;
+  border: none !important;
+}
+
+.academic-table-scroll thead tr {
+  border-bottom: 1px solid var(--table-rule-light) !important;
+}
+
+.academic-table-scroll th,
+.academic-table-scroll td {
+  border: none !important;
+  padding: 0.55em 0.9em;
+  background: transparent !important;
+  vertical-align: top;
+}
+
+.academic-table-scroll th {
+  font-weight: 700;
+  color: var(--book-ink);
+  white-space: nowrap;
+}
+
+.academic-table-caption,
+.book-figure-caption {
+  margin-top: 0.65em;
+  text-align: center;
+  font-size: 0.88em;
+  color: var(--book-ink-muted);
+  line-height: 1.65;
+  padding: 0 0.5em;
+}
+
+.caption-label {
+  font-weight: 700;
+  color: var(--book-ink);
+  margin-right: 0.6em;
+}
+
+/* ==========================================================================
+   Figures & Fullscreen Lightbox
+   ========================================================================== */
+.book-figure {
+  margin: 1.5em 0;
+  text-align: center;
+  scroll-margin-top: 84px;
+}
+
+.book-figure-items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.book-figure-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.book-figure-frame {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.book-figure-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  cursor: zoom-in;
+  border-radius: 4px;
+}
+
+.book-figure-sub {
+  margin-top: 0.4em;
+  font-size: 0.86em;
+  color: var(--book-ink-muted);
+}
+
+.book-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 24, 0.88);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+
+.book-lightbox-img {
+  max-width: 96vw;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 10px;
+  object-fit: contain;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+
+.book-lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Citation Popover & References List
+   ========================================================================== */
+.cite-wrap {
+  position: relative;
+  display: inline;
+}
+
+.cite-btn {
+  display: inline;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: var(--book-link-color);
+  font-family: inherit;
+  font-size: 0.92em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cite-btn:hover {
+  text-decoration: underline;
+}
+
+.cite-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  width: min(360px, 84vw);
+  background: var(--vp-c-bg-elv, #ffffff);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--vp-font-family-base);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--book-ink);
+}
+
+.cite-pop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cite-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cite-pop-link {
+  font-size: 12px;
+  border-bottom: none !important;
+}
+
+.bib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+  margin-top: 1.2em;
+}
+
+.bib-item {
+  display: flex;
+  gap: 0.8em;
+  scroll-margin-top: 84px;
+  padding: 0.35em 0.5em;
+  border-radius: 6px;
+}
+
+.bib-item:target {
+  background: rgba(253, 224, 71, 0.25);
+}
+
+.bib-num {
+  flex-shrink: 0;
+  min-width: 3em;
+  font-weight: 700;
+  color: var(--book-heading-color);
+}
+
+.bib-text > p {
+  margin: 0;
+  text-align: left;
+}
+
+/* ==========================================================================
+   Glossary / Index Page (Algorithms, Definitions, Theorems, Concepts)
+   ========================================================================== */
+.index-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--vp-c-divider);
+  margin: 0.7em 0 1.4em;
+}
+
+.index-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75em;
+  padding: 0.55em 0.4em;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.index-row:hover {
+  background: var(--book-surface);
+}
+
+.index-link {
+  flex: 1;
+  line-height: 1.55;
+}
+
+.index-link p {
+  display: inline;
+  margin: 0;
+}
+
+.index-link a {
+  border-bottom: none !important;
+  color: var(--book-ink) !important;
+}
+
+.index-link a:hover {
+  color: var(--book-heading-color) !important;
+}
+
+.index-meta {
+  flex-shrink: 0;
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  color: var(--book-ink-muted);
+}
+
+.index-kind {
+  flex-shrink: 0;
+  font-family: var(--vp-font-family-base);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--vp-c-divider);
+  color: var(--book-ink-muted);
+  background: var(--book-surface);
+}
+
+.index-kind.kind-definition {
+  color: var(--def-accent);
+  border-color: var(--def-border);
+  background: var(--def-bg);
+}
+
+.index-kind.kind-theorem,
+.index-kind.kind-proposition,
+.index-kind.kind-corollary {
+  color: var(--thm-title);
+  border-color: rgba(58, 74, 168, 0.35);
+  background: var(--thm-bg);
+}
+
+.index-kind.kind-lemma {
+  color: var(--lem-accent);
+  border-color: var(--lem-border);
+  background: var(--lem-bg);
+}
+
+.concept-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.6em 0 1.3em;
+}
+
+.concept-chip {
+  display: inline-block;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--book-paper);
+  font-size: 0.92em;
+  line-height: 1.45;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.concept-chip p {
+  display: inline;
+  margin: 0;
+}
+
+.concept-chip a {
+  display: inline-block;
+  padding: 4px 11px;
+  border-bottom: none !important;
+  color: var(--book-ink) !important;
+}
+
+.concept-chip:hover {
+  border-color: var(--book-heading-color);
+  background: var(--thm-bg);
+}
+
+.concept-chip:hover a {
+  color: var(--book-heading-color) !important;
+}
+
+/* ==========================================================================
+   Cover / Landing Page
+   ========================================================================== */
+.book-cover {
+  text-align: center;
+  padding: 2.2em 1.4em 2em;
+  margin-bottom: 1.8em;
+  border: 1px solid var(--vp-c-divider);
+  border-top: 4px solid var(--book-heading-color);
+  border-radius: 10px;
+  background: var(--book-surface);
+}
+
+.cover-badge {
+  display: inline-block;
+  font-family: var(--vp-font-family-base);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--book-heading-color);
+  background: var(--adv-bg);
+  border: 1px solid var(--thm-border);
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-bottom: 0.9em;
+}
+
+.vp-doc .cover-title {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin: 0.1em 0 0.35em;
+  font-size: 2.25em;
+}
+
+.cover-subtitle {
+  text-align: center !important;
+  font-size: 1.08em;
+  font-style: italic;
+  color: var(--book-ink-muted);
+  margin: 0.2em 0 0.5em !important;
+}
+
+.cover-author {
+  text-align: center !important;
+  font-weight: 600;
+  font-size: 1.05em;
+  margin: 0.4em 0 0.8em !important;
+}
+
+.cover-note {
+  text-align: center !important;
+  font-size: 0.88em;
+  color: var(--book-ink-muted);
+  max-width: 560px;
+  margin: 0 auto !important;
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cover-btn {
+  font-family: var(--vp-font-family-base);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider) !important;
+  background: var(--book-paper);
+  color: var(--book-ink) !important;
+}
+
+.cover-btn.primary {
+  background: var(--book-heading-color);
+  border-color: var(--book-heading-color) !important;
+  color: #ffffff !important;
+}
+
+.cover-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 1.4em 0 2em;
+}
+
+.feature-card {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 1em 1.05em;
+  background: var(--book-paper);
+}
+
+.feature-title {
+  font-weight: 700;
+  color: var(--book-heading-color);
+  margin-bottom: 0.4em;
+  font-size: 0.98em;
+}
+
+.feature-card p {
+  font-size: 0.86em;
+  line-height: 1.65;
+  margin: 0;
+  color: var(--book-ink-muted);
+  text-align: left;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4em 1.8em;
+}
+
+/* ==========================================================================
+   Local Highlights (web-highlighter) & Annotation UI
+   ========================================================================== */
+mark.book-hl {
+  color: inherit;
+  border-radius: 2px;
+  padding: 0.04em 0;
+  cursor: pointer;
+  transition: filter 0.15s, box-shadow 0.2s;
+}
+
+mark.book-hl.hl-yellow {
+  background-color: rgba(253, 224, 71, 0.46);
+}
+mark.book-hl.hl-green {
+  background-color: rgba(134, 239, 172, 0.42);
+}
+mark.book-hl.hl-blue {
+  background-color: rgba(147, 197, 253, 0.45);
+}
+mark.book-hl.hl-pink {
+  background-color: rgba(249, 168, 212, 0.45);
+}
+
+html.dark mark.book-hl.hl-yellow {
+  background-color: rgba(250, 204, 21, 0.28);
+}
+html.dark mark.book-hl.hl-green {
+  background-color: rgba(74, 222, 128, 0.24);
+}
+html.dark mark.book-hl.hl-blue {
+  background-color: rgba(96, 165, 250, 0.28);
+}
+html.dark mark.book-hl.hl-pink {
+  background-color: rgba(244, 114, 182, 0.28);
+}
+
+mark.book-hl.hl-has-note {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--summary-accent);
+  text-underline-offset: 4px;
+}
+
+mark.book-hl.hl-pulse {
+  box-shadow: 0 0 0 3px rgba(26, 43, 122, 0.45);
+}
+
+/* Floating reader & annotation FABs */
+.reader-fab,
+.anno-fab {
+  position: fixed;
+  right: 18px;
+  z-index: 400;
+  font-family: var(--vp-font-family-base);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-elv, #ffffff);
+  color: var(--book-ink);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.reader-fab:hover,
+.anno-fab:hover {
+  border-color: var(--book-heading-color);
+  transform: translateY(-1px);
+}
+
+.reader-fab {
+  bottom: 72px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.anno-fab {
+  bottom: 18px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.anno-fab-icon {
+  font-size: 15px;
+  color: var(--book-heading-color);
+}
+
+.anno-fab-badge {
+  background: var(--book-heading-color);
+  color: #ffffff;
+  font-size: 11px;
+  min-width: 19px;
+  height: 19px;
+  line-height: 19px;
+  text-align: center;
+  padding: 0 5px;
+  border-radius: 999px;
+}
+
+/* Reader settings popover */
+.reader-popover {
+  position: fixed;
+  right: 18px;
+  bottom: 124px;
+  width: 248px;
+  z-index: 450;
+  background: var(--vp-c-bg-elv, #ffffff);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  font-family: var(--vp-font-family-base);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reader-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reader-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--book-ink-muted);
+}
+
+.reader-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.reader-pill {
+  padding: 6px 4px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1.5px solid var(--vp-c-divider);
+  cursor: pointer;
+}
+
+.pill-paper {
+  background: #ffffff;
+  color: #1e2229;
+}
+.pill-sepia {
+  background: #f6f0e4;
+  color: #2c241b;
+}
+.pill-dark {
+  background: #1c202a;
+  color: #e4e7ee;
+}
+.reader-pill.active {
+  border-color: var(--book-heading-color);
+  box-shadow: 0 0 0 2px rgba(26, 43, 122, 0.22);
+}
+
+.reader-font-ctrl {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 6px;
+}
+
+.reader-step-btn,
+.reader-size-val {
+  padding: 5px 0;
+  border-radius: 7px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--book-surface);
+  color: var(--book-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Selection floating bar */
+.anno-sel-menu {
+  position: fixed;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #1c2230;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
+  font-family: var(--vp-font-family-base);
+}
+
+.anno-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s;
+}
+
+.anno-color-dot:hover {
+  transform: scale(1.14);
+}
+
+.anno-color-dot.active {
+  border-color: var(--book-heading-color);
+  box-shadow: 0 0 0 2px rgba(26, 43, 122, 0.35);
+}
+
+.anno-color-dot.small {
+  width: 17px;
+  height: 17px;
+  border-color: var(--vp-c-divider);
+}
+
+.anno-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.anno-action-btn {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.anno-action-btn:hover {
+  color: #fde047;
+}
+
+/* Inspector popover */
+.anno-inspector {
+  position: fixed;
+  z-index: 1500;
+  width: min(320px, calc(100vw - 24px));
+  background: var(--vp-c-bg-elv, #ffffff);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  font-family: var(--vp-font-family-base);
+  color: var(--book-ink);
+}
+
+.anno-ins-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.anno-ins-colors {
+  display: flex;
+  gap: 7px;
+}
+
+.anno-ins-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anno-icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--book-ink-muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.anno-icon-btn.danger {
+  color: #c53030;
+}
+
+.anno-ins-quote {
+  font-size: 12.5px;
+  color: var(--book-ink-muted);
+  background: var(--book-surface);
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  max-height: 60px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+.anno-ins-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  background: var(--book-paper);
+  color: var(--book-ink);
+  resize: vertical;
+  font-family: var(--vp-font-family-base);
+}
+
+.anno-ins-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.anno-ins-time {
+  font-size: 11.5px;
+  color: var(--book-ink-muted);
+}
+
+.anno-save-btn {
+  background: var(--book-heading-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Slide-over Drawer */
+.anno-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 16, 28, 0.45);
+  z-index: 1600;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.anno-drawer {
+  width: min(410px, 92vw);
+  height: 100%;
+  background: var(--vp-c-bg-elv, #ffffff);
+  color: var(--book-ink);
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+  font-family: var(--vp-font-family-base);
+}
+
+.anno-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.anno-drawer-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--book-heading-color);
+}
+
+.anno-drawer-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--book-ink-muted);
+}
+
+.anno-close-btn {
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--book-ink-muted);
+  cursor: pointer;
+}
+
+.anno-drawer-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 10px 16px 0;
+  gap: 8px;
+}
+
+.anno-drawer-tabs button {
+  padding: 7px 0;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--book-surface);
+  color: var(--book-ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anno-drawer-tabs button.active {
+  background: var(--book-heading-color);
+  border-color: var(--book-heading-color);
+  color: #ffffff;
+}
+
+.anno-drawer-filters {
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.anno-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  background: var(--book-paper);
+  color: var(--book-ink);
+}
+
+.anno-filter-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anno-filter-all {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background: transparent;
+  color: var(--book-ink-muted);
+  cursor: pointer;
+}
+
+.anno-filter-all.active {
+  border-color: var(--book-heading-color);
+  color: var(--book-heading-color);
+  font-weight: 600;
+}
+
+.anno-drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anno-empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--book-ink-muted);
+  font-size: 14px;
+}
+
+.anno-empty-tip {
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+
+.anno-card {
+  border: 1px solid var(--vp-c-divider);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--book-paper);
+}
+
+.anno-card.border-yellow { border-left-color: #eab308; }
+.anno-card.border-green { border-left-color: #22c55e; }
+.anno-card.border-blue { border-left-color: #3b82f6; }
+.anno-card.border-pink { border-left-color: #ec4899; }
+
+.anno-card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--book-ink-muted);
+  margin-bottom: 5px;
+}
+
+.anno-card-page {
+  font-weight: 600;
+  color: var(--book-heading-color);
+}
+
+.anno-card-quote {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-family: var(--book-font-serif);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--book-ink);
+  cursor: pointer;
+}
+
+.anno-card-note {
+  margin: 7px 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--book-surface);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.anno-card-ops {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.anno-card-btn {
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--book-link-color);
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.anno-card-btn.danger {
+  color: #c53030;
+}
+
+.anno-drawer-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--vp-c-divider);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.anno-foot-btn {
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--book-surface);
+  color: var(--book-ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.anno-foot-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.anno-foot-btn.danger {
+  color: #c53030;
+}
+
+.anno-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  background: #1c2230;
+  color: #ffffff;
+  font-family: var(--vp-font-family-base);
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 2100;
+  max-width: 88vw;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Mobile & Tablet Responsiveness
+   ========================================================================== */
+@media (max-width: 768px) {
+  .vp-doc {
+    line-height: 1.82;
+  }
+
+  .vp-doc h1 {
+    font-size: 1.52em;
+  }
+
+  .vp-doc h2 {
+    font-size: 1.24em;
+  }
+
+  .vp-doc h3 {
+    font-size: 1.08em;
+  }
+
+  .vp-doc p {
+    text-align: left;
+  }
+
+  .box-body,
+  .adv-box,
+  .theorem-box {
+    padding: 0.8em 0.9em;
+  }
+
+  .cover-features {
+    grid-template-columns: 1fr;
+  }
+
+  .toc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .book-figure-frame {
+    max-width: 100% !important;
+    padding: 6px;
+  }
+
+  .qa-question {
+    flex-wrap: wrap;
+  }
+
+  .reader-fab {
+    right: 12px;
+    bottom: 66px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .anno-fab {
+    right: 12px;
+    bottom: 14px;
+    height: 38px;
+    padding: 0 12px;
+  }
+
+  .reader-popover {
+    right: 12px;
+    bottom: 114px;
+  }
+}
